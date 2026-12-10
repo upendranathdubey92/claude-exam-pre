@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+.local-server.pid
+.env*
+*.bak
+.DS_Store
+
+# Kept local only: study PDFs, notes, the archive and the worklog
+docs/
+_archive/
+*.pdf
+WORKLOG.md
+
+# Kept local only: content condensed from the paid CertSafari course
+revision-app/lib/lessons/*
+!revision-app/lib/lessons/types.ts
+!revision-app/lib/lessons/hi/
+revision-app/lib/lessons/hi/*
+!revision-app/lib/lessons/hi/types.ts
+!revision-app/lib/lessons/hi/summary-types.ts
+study-app/lib/deep.ts

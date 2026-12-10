@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f5f6f3;
+  --surface: #ffffff;
+  --raised: #eceee8;
+  --ink: #1a1e1c;
+  --muted: #5c645f;
+  --rule: #d9ddd6;
+  --code: #a6511c;
+  --model: #0e6b5a;
+  --flag: #8c2f39;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131614;
+    --surface: #1b201d;
+    --raised: #222825;
+    --ink: #e7eae5;
+    --muted: #99a39c;
+    --rule: #2d342f;
+    --code: #e2954f;
+    --model: #53c9a9;
+    --flag: #e0808c;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #131614;
+  --surface: #1b201d;
+  --raised: #222825;
+  --ink: #e7eae5;
+  --muted: #99a39c;
+  --rule: #2d342f;
+  --code: #e2954f;
+  --model: #53c9a9;
+  --flag: #e0808c;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-codey: var(--code);
+  --color-modely: var(--model);
+  --color-flag: var(--flag);
+
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-serif: var(--font-plex-serif), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-plex-serif), Georgia, serif;
+  text-wrap: balance;
+}
+
+/* Hindi text is mixed-script: the Latin face is listed first so English terms of art
+   keep their usual shape, and Devanagari glyphs fall through to Noto per-glyph. */
+html[data-lang="hi"] body {
+  font-family: var(--font-plex-sans), var(--font-devanagari), system-ui, sans-serif;
+  line-height: 1.75;
+}
+
+html[data-lang="hi"] h1,
+html[data-lang="hi"] h2,
+html[data-lang="hi"] h3 {
+  font-family: var(--font-plex-serif), var(--font-devanagari), Georgia, serif;
+}
+
+html[data-lang="hi"] .mono,
+html[data-lang="hi"] .eyebrow {
+  font-family: var(--font-plex-mono), var(--font-devanagari), ui-monospace, monospace;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+.eyebrow {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.figwrap {
+  overflow-x: auto;
+}
+
+.figwrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--model);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

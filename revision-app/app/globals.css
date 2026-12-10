@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6f6f4;
+  --surface: #ffffff;
+  --raised: #eeeeea;
+  --ink: #17191a;
+  --muted: #5e6467;
+  --rule: #dcdcd6;
+  --accent: #0d6a7a;
+  --warm: #a8521b;
+  --flag: #8c2733;
+  --good: #1f6b43;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121415;
+    --surface: #1a1d1e;
+    --raised: #222628;
+    --ink: #e8eae9;
+    --muted: #9aa2a4;
+    --rule: #2c3133;
+    --accent: #4fc3d4;
+    --warm: #e39a5c;
+    --flag: #e58792;
+    --good: #5fc98e;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121415;
+  --surface: #1a1d1e;
+  --raised: #222628;
+  --ink: #e8eae9;
+  --muted: #9aa2a4;
+  --rule: #2c3133;
+  --accent: #4fc3d4;
+  --warm: #e39a5c;
+  --flag: #e58792;
+  --good: #5fc98e;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-warm: var(--warm);
+  --color-flag: var(--flag);
+  --color-good: var(--good);
+
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-serif: var(--font-plex-serif), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-plex-serif), Georgia, serif;
+  text-wrap: balance;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+.eyebrow {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Hinglish lines are Latin script, but they read better with a touch more leading. */
+.hing {
+  line-height: 1.8;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
