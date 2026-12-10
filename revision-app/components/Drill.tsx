@@ -2,7 +2,17 @@
 
 import { useMemo, useState } from "react";
 
-export type Item = { q: string; a: string; domain: number; domainName: string; sub: string };
+export type Item = {
+  q: string;
+  a: string;
+  domain: number;
+  domainName: string;
+  sub: string;
+  // "Drill" = short recall question, "Checkpoint" = from the full lesson
+  kind: "Drill" | "Checkpoint";
+  hiQ?: string;
+  hiA?: string;
+};
 
 /** Fisher–Yates with a seed so a reshuffle is reproducible within a session. */
 function shuffle<T>(arr: T[], seed: number) {
@@ -114,13 +124,20 @@ export default function Drill({ items, domains }: { items: Item[]; domains: { nu
 
           <article className="mt-5 rounded border border-rule bg-surface p-6">
             <p className="eyebrow">
-              D{current.domain} {current.domainName} · {current.sub}
+              D{current.domain} {current.domainName} · {current.sub} ·{" "}
+              <span className="drill-kind">{current.kind}</span>
             </p>
             <p className="mt-3 text-lg">{current.q}</p>
+            {current.hiQ && <p className="hing drill-hiq mt-1.5 text-[15px] text-muted">{current.hiQ}</p>}
 
             {shown ? (
               <>
-                <p className="mt-5 border-t border-rule pt-4 text-[15px] text-muted">{current.a}</p>
+                <div
+                  className={`mt-5 border-t border-rule pt-4 text-[15px] text-muted ${current.hiA ? "grid gap-x-7 gap-y-2 md:grid-cols-2" : ""}`}
+                >
+                  <p className="drill-en">{current.a}</p>
+                  {current.hiA && <p className="hing drill-hia border-l-2 border-warm/40 pl-3.5">{current.hiA}</p>}
+                </div>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <button
                     type="button"
