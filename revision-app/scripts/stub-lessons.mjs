@@ -8,7 +8,6 @@ for (let d = 1; d <= 8; d++) {
   files.push([`hi/d${d}.ts`, `import type { HiMap } from "./types";\nexport const HI_D${d}: HiMap = {};\n`]);
 }
 files.push(["hi/summary.ts", `import type { HiSummaryMap } from "./summary-types";\nexport const HI_SUMMARY: HiSummaryMap = {};\n`]);
-files.push(["quiz.json", "[]\n"]);
 let made = 0;
 for (const [rel, body] of files) {
   const f = path.join(dir, rel);

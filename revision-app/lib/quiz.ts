@@ -1,4 +1,4 @@
-import data from "./lessons/quiz.json";
+import data from "./quiz-data.json";
 
 export type QuizQ = {
   n: number;
@@ -10,6 +10,6 @@ export type QuizQ = {
   hi: { q: string; x: string };
 };
 
-// Kept local only (gitignored); the public build gets an empty list from stub-lessons.mjs.
+// Matthew Purcell community set, CC BY-NC 4.0; credited on the page.
 export const QUIZ = data as QuizQ[];
 export const PASS = 0.72;
