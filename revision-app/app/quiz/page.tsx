@@ -1,5 +1,6 @@
 import { QUIZ } from "@/lib/quiz";
 import Quiz from "@/components/Quiz";
+import QuizTabs from "@/components/QuizTabs";
 import { Bi } from "@/components/Hing";
 
 export const metadata = { title: "Quiz — CCDV-F v1.1" };
@@ -7,6 +8,7 @@ export const metadata = { title: "Quiz — CCDV-F v1.1" };
 export default function QuizPage() {
   return (
     <>
+      <QuizTabs on="/quiz" />
       <p className="eyebrow">Practice quiz · {QUIZ.length} questions</p>
       <h1 className="mt-2 font-serif text-3xl font-semibold">Quiz</h1>
       <Bi
@@ -27,7 +29,7 @@ export default function QuizPage() {
 
       <div className="mt-8">
         {QUIZ.length ? (
-          <Quiz bank={QUIZ} />
+          <Quiz bank={QUIZ} storeKey="ccdvf11.quiz.v1" group="domains" />
         ) : (
           <p className="text-muted">The quiz questions are kept local and are not part of this build.</p>
         )}

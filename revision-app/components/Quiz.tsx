@@ -6,9 +6,7 @@ import { PASS, type QuizQ } from "@/lib/quiz";
 type Run = { order: number[]; ans: Record<number, string>; flag: Record<number, true>; cur: number; done: boolean };
 type View = "start" | "exam" | "result";
 
-const KEY = "ccdvf11.quiz.v1";
-
-function load(bank: QuizQ[]): Run | null {
+function load(KEY: string, bank: QuizQ[]): Run | null {
   try {
     const r = JSON.parse(localStorage.getItem(KEY) || "null") as Run | null;
     if (!r || !Array.isArray(r.order) || !r.order.length || !r.order.every((n) => bank.some((q) => q.n === n))) return null;
@@ -17,7 +15,7 @@ function load(bank: QuizQ[]): Run | null {
     return null;
   }
 }
-function save(r: Run | null) {
+function save(KEY: string, r: Run | null) {
   try {
     if (r) localStorage.setItem(KEY, JSON.stringify(r));
     else localStorage.removeItem(KEY);
@@ -51,20 +49,23 @@ function Rich({ text }: { text: string }) {
 
 function Why({ q }: { q: QuizQ }) {
   return (
-    <div className="grid gap-x-7 gap-y-3 text-[15px] md:grid-cols-2">
+    <div className={`grid gap-x-7 gap-y-3 text-[15px] ${q.hi ? "md:grid-cols-2" : ""}`}>
       <p className="quiz-why whitespace-pre-line">
         <b className="text-ink">Why: </b>
         <Rich text={q.en.x} />
       </p>
-      <p className="hing quiz-kyun whitespace-pre-line border-l-2 border-warm/40 pl-3.5 text-muted">
-        <b className="text-ink">Kyun: </b>
-        <Rich text={q.hi.x} />
-      </p>
+      {q.hi && (
+        <p className="hing quiz-kyun whitespace-pre-line border-l-2 border-warm/40 pl-3.5 text-muted">
+          <b className="text-ink">Kyun: </b>
+          <Rich text={q.hi.x} />
+        </p>
+      )}
     </div>
   );
 }
 
-export default function Quiz({ bank }: { bank: QuizQ[] }) {
+export default function Quiz({ bank, storeKey, group }: { bank: QuizQ[]; storeKey: string; group: string }) {
+  const KEY = storeKey;
   const byN = useMemo(() => new Map(bank.map((q) => [q.n, q])), [bank]);
   const domains = useMemo(() => [...new Set(bank.map((q) => q.d))], [bank]);
   const [view, setView] = useState<View>("start");
@@ -77,14 +78,14 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
-    const r = load(bank);
+    const r = load(KEY, bank);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
     if (r) setSaved(true);
-  }, [bank]);
+  }, [bank, KEY]);
 
   const update = (r: Run) => {
     setRun(r);
-    save(r);
+    save(KEY, r);
   };
   const begin = (nums?: number[]) => {
     let list = nums ?? bank.filter((q) => !dom || q.d === dom).map((q) => q.n);
@@ -95,7 +96,7 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
     window.scrollTo(0, 0);
   };
   const resume = () => {
-    const r = load(bank);
+    const r = load(KEY, bank);
     if (!r) return setSaved(false);
     setRun(r);
     setView(r.done ? "result" : "exam");
@@ -115,7 +116,7 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
           </div>
           <div className="border-t-2 border-accent pt-2">
             <b className="block font-serif text-3xl">{domains.length}</b>
-            <span className="text-sm text-muted">domains</span>
+            <span className="text-sm text-muted">{group}</span>
           </div>
         </div>
 
@@ -128,10 +129,10 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
           onChange={(e) => setDom(e.target.value)}
           className="mt-1 rounded border border-rule bg-surface px-3 py-2 text-sm"
         >
-          <option value="">All domains ({bank.length})</option>
+          <option value="">All {group} ({bank.length})</option>
           {domains.map((d, i) => (
             <option key={d} value={d}>
-              D{i + 1} {d} ({bank.filter((q) => q.d === d).length})
+              {group === "domains" ? `D${i + 1} ` : ""}{d} ({bank.filter((q) => q.d === d).length})
             </option>
           ))}
         </select>
@@ -216,7 +217,7 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
             <button
               type="button"
               onClick={() => {
-                save(null);
+                save(KEY, null);
                 setRun(null);
                 setSaved(false);
                 setView("start");
@@ -229,7 +230,7 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
         </section>
 
         <section className="mt-6 rounded border border-rule bg-surface p-6">
-          <h3 className="font-serif text-xl font-semibold">Score by domain</h3>
+          <h3 className="font-serif text-xl font-semibold">Score by {group === "domains" ? "domain" : "topic"}</h3>
           {Object.entries(D).map(([d, [r, t]]) => (
             <div key={d} className="grid grid-cols-[minmax(0,14rem)_1fr_3rem] items-center gap-3 border-b border-rule py-2 text-sm">
               <span>{d}</span>
@@ -263,12 +264,14 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
                 Question {i + 1} · Q{q.id} · {q.d}
                 {q.m ? " · Choose two" : ""} · {!a ? "Not answered" : isRight(q, a) ? "Correct" : "Wrong"}
               </p>
-              <p className="mt-2 font-medium">
+              <p className="mt-2 whitespace-pre-line font-medium">
                 <Rich text={q.en.q} />
               </p>
-              <p className="hing mt-1 text-[15px] text-muted">
-                <Rich text={q.hi.q} />
-              </p>
+              {q.hi && (
+                <p className="hing mt-1 text-[15px] text-muted">
+                  <Rich text={q.hi.q} />
+                </p>
+              )}
               <div className="mt-3 space-y-1.5">
                 {Object.entries(q.en.o).map(([k, t]) => {
                   const c = q.a.includes(k);
@@ -342,12 +345,14 @@ export default function Quiz({ bank }: { bank: QuizQ[] }) {
           Question {run.cur + 1} of {total} · Q{q.id} · {q.d}
           {q.m && <span className="text-warm"> · Choose two</span>}
         </p>
-        <p className="quiz-q mt-3 text-lg">
+        <p className="quiz-q mt-3 whitespace-pre-line text-lg">
           <Rich text={q.en.q} />
         </p>
-        <p className="hing quiz-hiq mt-1.5 text-[15px] text-muted">
-          <Rich text={q.hi.q} />
-        </p>
+        {q.hi && (
+          <p className="hing quiz-hiq mt-1.5 text-[15px] text-muted">
+            <Rich text={q.hi.q} />
+          </p>
+        )}
 
         <div className="mt-5 space-y-2.5" role="group" aria-label="Options">
           {Object.entries(q.en.o).map(([k, t]) => {

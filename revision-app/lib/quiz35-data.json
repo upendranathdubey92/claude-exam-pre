@@ -1,0 +1,751 @@
+[
+ {
+  "n": 1,
+  "id": "1",
+  "d": "Evaluation design",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "A retail company runs a product-question assistant that must stay on brand: warm, concise and free of slang. The team reruns a golden set of 200 product questions after every prompt or model change, and a calibrated judge scores brand voice on it. Nearly all golden-set questions are neutral, such as asking for a dimension or a color. Production logs show that off-brand replies, with a flippant or dismissive tone, appear almost only when customers are frustrated or complaining, and the golden set has no such inputs. Brand scores on the golden set have stayed flat through several changes that did cause these tone problems. The developer must make the brand check able to detect this problem before release. Which approach is best?",
+   "o": {
+    "A": "Increase the golden set from 200 to 2,000 neutral product questions so that the brand check has more statistical power.",
+    "B": "Replace the pass or fail brand judgment with a 1 to 10 brand score so that small tone changes show up as score movement.",
+    "C": "Add a labeled slice of frustrated and complaint-style questions to the golden set, with human brand labels, and report brand pass rate for that slice separately.",
+    "D": "Add a line to the assistant's system prompt telling it to stay polite and on brand with upset customers, and keep the golden set unchanged."
+   },
+   "x": "Clue words: \"nearly all ... neutral\", \"almost only when customers are frustrated\", \"the golden set has no such inputs\", goal verb detect.\nHow to find it: The goal is to make the test detect the problem. Ask why it can't today: the inputs that cause the failure are missing from the test. So the answer must add those inputs. Only C adds a new kind of input.\nWhy the others are wrong: A adds more of the same neutral questions, so still no frustrated customers. B changes the score scale, but the failure never happens on these inputs. D changes the product, not the test, so the problem stays invisible."
+  },
+  "hi": {
+   "q": "Ek retail company ka product-question assistant hai jo brand par rehna chahiye: warm, concise aur bina slang ke. Har prompt ya model change ke baad team 200 product questions ka golden set dobara chalati hai, aur ek calibrated judge us par brand voice score karta hai. Golden set ke lagbhag saare questions neutral hain, jaise koi dimension ya color poochna. Production logs dikhate hain ki off-brand replies (flippant ya dismissive tone wale) lagbhag sirf tab aate hain jab customer frustrated ho ya complain kar raha ho, aur golden set mein aise inputs hain hi nahi. Kai changes ne yeh tone problems sach mein paida kiye, phir bhi golden set par brand scores flat rahe. Developer ko brand check aisa banana hai ki release se pehle yeh problem detect ho jaye. Sabse best approach kaunsa hai?",
+   "x": "Clue words: 'nearly all ... neutral', 'almost only when customers are frustrated', 'the golden set has no such inputs', goal verb detect.\nKaise pata kare: Goal hai ki test problem ko detect kare. Socho aaj kyun nahi kar pata: jo inputs failure laate hain woh test mein hain hi nahi. Isliye answer ko woh inputs add karne honge. Sirf C ek naye type ka input add karta hai.\nBaaki galat kyun: A wahi neutral questions aur badhata hai, frustrated customers ab bhi nahi. B score scale badalta hai, par in inputs par failure kabhi hota hi nahi. D product badalta hai, test nahi, isliye problem dikhti hi nahi."
+  }
+ },
+ {
+  "n": 2,
+  "id": "2",
+  "d": "Messages API",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "A clinician-facing app enables extended thinking for medication questions and uses a lookup tool. The first response contains a thinking block, then a tool_use block. To keep records tidy, the handler groups the content by block type when it saves the assistant turn, so the stored order is tool_use first and thinking second. Every field of each block, including the thinking signature, is preserved. After the lookup runs, the handler rebuilds the assistant turn from the stored record and sends it with a user message holding the matching tool_result. The API rejects the request with an error saying a final assistant message must start with a thinking block when thinking is enabled. The team wants Claude to continue the same reasoning after the lookup. What is the best change?",
+   "o": {
+    "A": "Turn off the thinking parameter on the follow-up request so the stored thinking block is ignored and the tool_use block is accepted as the first block.",
+    "B": "Move the thinking text into a text block placed before the tool_use block, since text blocks are accepted in any position of an assistant turn.",
+    "C": "Store and resend the assistant content exactly as returned, in the original block order, so the thinking block comes first and the tool_use block follows it.",
+    "D": "Replace the stored thinking block with a new thinking block that the code writes as a short summary of the reasoning, placed first in the assistant turn."
+   },
+   "x": "Clue words: \"groups the content by block type\", \"stored order is tool_use first\", the error \"must start with a thinking block\", goal \"continue the same reasoning\".\nHow to find it: The error message names the fix, and the question tells you what caused it: the reordering. Undo the reordering, which is C.\nWhy the others are wrong: A switches off the reasoning the team wants to keep. B turns the thinking block into a plain text block, so the signed thinking is lost. D writes a fake thinking block, which fails the signature check."
+  },
+  "hi": {
+   "q": "Ek clinician-facing app medication questions ke liye extended thinking on rakhta hai aur ek lookup tool use karta hai. Pehle response mein ek thinking block hai, phir ek tool_use block. Records tidy rakhne ke liye handler assistant turn save karte waqt content ko block type ke hisaab se group karta hai, isliye stored order mein tool_use pehle aur thinking baad mein hai. Har block ka har field, thinking signature samet, preserve hota hai. Lookup chalne ke baad handler stored record se assistant turn dobara banata hai aur use matching tool_result wale user message ke saath bhejta hai. API request reject kar deta hai, error kehta hai ki thinking enabled ho to final assistant message thinking block se shuru hona chahiye. Team chahti hai ki lookup ke baad Claude wahi reasoning continue kare. Sabse best change kya hai?",
+   "x": "Clue words: 'groups the content by block type', 'stored order is tool_use first', error 'must start with a thinking block', goal 'continue the same reasoning'.\nKaise pata kare: Error message khud fix bata raha hai, aur question batata hai ki wajah kya thi: reordering. Reordering undo karo, yani C.\nBaaki galat kyun: A wahi reasoning band kar deta hai jo team rakhna chahti hai. B thinking block ko plain text block bana deta hai, to signed thinking kho jaati hai. D nakli thinking block likhta hai, jo signature check mein fail hota hai."
+  }
+ },
+ {
+  "n": 3,
+  "id": "3",
+  "d": "Agent architecture",
+  "m": false,
+  "a": "D",
+  "en": {
+   "q": "A fintech company reviews loan-document packets. Most packets run through a fixed workflow. Business-loan packets that need open-ended investigation go to an orchestrator that can delegate to subagents. Each such packet lists 8 to 15 beneficial owners. For each owner, the investigation reads identity, credit, sanctions and prior-case records, and which system to query next depends on what the previous query returned for that owner. The owners' investigations do not depend on one another. Today the orchestrator investigates the owners one after another in a single context, which takes too long and fills the context so that findings for early owners are later misremembered. A misclassified packet carries a regulatory penalty, and compliance requires every classification to be traceable to the source records and to the one component that set it. Which decomposition fits every constraint?",
+   "o": {
+    "A": "One subagent per beneficial owner that also sets an owner-level classification, with a final aggregation subagent that derives the packet classification from those results.",
+    "B": "Keep the single orchestrator context and add a running summary of each owner's findings after every owner, so earlier owners are compressed instead of retained in full.",
+    "C": "One subagent per internal system, each querying its system for all owners, with the orchestrator combining the results per owner and setting the classification.",
+    "D": "One subagent per beneficial owner, each running the full multi-system investigation for that owner and returning findings with source record identifiers, while only the orchestrator combines the findings and sets the packet classification."
+   },
+   "x": "Clue words: \"fits every constraint\". Turn each sentence into a requirement:\n\"owners' investigations do not depend on one another\" → Run owners in parallel, one per agent\n\"next query depends on what the previous query returned for that owner\" → Keep one owner's work inside one agent; don't split by system\n\"takes too long\", \"misremembered\" → Fresh, separate contexts\n\"traceable to the source records\" → Return record IDs\n\"the one component that set it\" → Only one decider\nHow to find it: Check each option against all five rows. Only D passes all of them.\nWhy the others are wrong: A has many subagents deciding plus an aggregator, which breaks \"one component\" (it looked right on parallelism but failed the last row). B stays slow and serial, and the summaries drop record IDs. C splits by system, which breaks the dependency chain within one owner."
+  },
+  "hi": {
+   "q": "Ek fintech company loan-document packets review karti hai. Zyada packets ek fixed workflow se guzarte hain. Business-loan packets jinhe open-ended investigation chahiye, woh ek orchestrator ke paas jaate hain jo subagents ko kaam de sakta hai. Har aise packet mein 8 se 15 beneficial owners hote hain. Har owner ke liye investigation identity, credit, sanctions aur prior-case records padhti hai, aur agla kaunsa system query karna hai yeh us owner ki pichhli query ke result par depend karta hai. Owners ki investigations ek doosre par depend nahi karti. Aaj orchestrator owners ko ek ke baad ek, ek hi context mein investigate karta hai. Isme bahut time lagta hai aur context itna bhar jaata hai ki shuru ke owners ki findings baad mein galat yaad aati hain. Galat classify hue packet par regulatory penalty lagti hai, aur compliance ke hisaab se har classification source records tak aur us ek component tak traceable honi chahiye jisne use set kiya. Kaunsa decomposition har constraint par fit baithta hai?",
+   "x": "Clue words: 'fits every constraint'. Har sentence ko ek requirement banao:\n'owners' investigations do not depend on one another' → Owners ko parallel chalao, har agent par ek\n'next query depends on what the previous query returned for that owner' → Ek owner ka kaam ek hi agent mein rakho; system ke hisaab se split mat karo\n'takes too long', 'misremembered' → Fresh, alag contexts\n'traceable to the source records' → Record IDs return karo\n'the one component that set it' → Sirf ek decider\nKaise pata kare: Har option ko paanchon rows par check karo. Sirf D sab pass karta hai.\nBaaki galat kyun: A mein kai subagents decide karte hain plus ek aggregator, jo 'one component' tod deta hai (parallelism par sahi laga, par aakhri row par fail). B slow aur serial hi rehta hai, aur summaries record IDs gira deti hain. C system ke hisaab se split karta hai, jo ek owner ke andar ki dependency chain tod deta hai."
+  }
+ },
+ {
+  "n": 4,
+  "id": "4",
+  "d": "Configuration and SDLC",
+  "m": true,
+  "a": "CE",
+  "en": {
+   "q": "A team commits a change to the shared .claude/settings.json that adds a permissions.deny rule blocking Claude Code from reading .env files in the repository. Developers run Claude Code on laptops, and a GitHub Actions job runs it on pull requests with a full checkout. The production service calls the Claude API from its own code and configuration and does not use Claude Code. Reviewers must assess how the change affects each environment before merging. Which TWO statements describe the effect of this change?",
+   "o": {
+    "A": "The rule also applies to each developer's Claude Code sessions in unrelated repositories, because the settings file is read from the developer's home directory.",
+    "B": "The production service's Claude API calls are restricted as well, because production deploys from the same repository and shares the file.",
+    "C": "Developers receive the rule when they pull the commit, so Claude Code sessions in this repository enforce it with no per-machine setup.",
+    "D": "The rule applies only in the GitHub Actions job, because laptops take their permission rules solely from each developer's user-level settings.",
+    "E": "The GitHub Actions job enforces the rule for the checked-out commit, so the same restriction holds in CI as on laptops."
+   },
+   "x": "Clue words: \"shared .claude/settings.json\", \"laptops\", \"full checkout\", \"does not use Claude Code\".\nHow to find it: For each environment ask two things: does it run Claude Code, and does it read this file? Laptops: yes and yes, so C. CI with a full checkout: yes and yes, so E. Production: no Claude Code, so it is not affected.\nWhy the others are wrong: A: the file lives in this repo, not in your home folder. B: Claude Code settings do not control API calls from your own code. D: laptops read project settings too."
+  },
+  "hi": {
+   "q": "Ek team shared .claude/settings.json mein ek change commit karti hai jo permissions.deny rule add karta hai, taaki Claude Code repository ki .env files na padh sake. Developers laptops par Claude Code chalate hain, aur ek GitHub Actions job full checkout ke saath pull requests par ise chalata hai. Production service apne code aur configuration se Claude API call karti hai aur Claude Code use nahi karti. Merge se pehle reviewers ko dekhna hai ki yeh change har environment par kya asar daalta hai. Kaunse DO statements is change ka effect sahi batate hain? (Do chuno.)",
+   "x": "Clue words: 'shared .claude/settings.json', 'laptops', 'full checkout', 'does not use Claude Code'.\nKaise pata kare: Har environment ke liye do cheezein poocho: kya woh Claude Code chalata hai, aur kya woh yeh file padhta hai? Laptops: haan aur haan, to C. Full checkout wala CI: haan aur haan, to E. Production: Claude Code nahi hai, to us par asar nahi.\nBaaki galat kyun: A: file is repo mein hai, aapke home folder mein nahi. B: Claude Code settings aapke apne code se hone wali API calls control nahi karti. D: laptops bhi project settings padhte hain."
+  }
+ },
+ {
+  "n": 5,
+  "id": "5",
+  "d": "Agent SDK hooks",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "In a Claude Agent SDK returns agent, traces show the refund tool sometimes runs before the fraud-check tool has returned a result. Policy requires the fraud check to finish before any refund executes. What is the best change?",
+   "o": {
+    "A": "Add few-shot examples to the system prompt that show the fraud check before each refund.",
+    "B": "Set the temperature to zero so the model follows the documented order consistently.",
+    "C": "Add a PreToolUse hook on the refund tool that denies it unless a completed fraud check exists.",
+    "D": "Move the fraud check into a PostToolUse hook on the refund tool so it runs every time."
+   },
+   "x": "Clue words: \"Policy requires\", \"before any refund executes\".\nHow to find it: \"Requires\" means it must be enforced in code, not just encouraged, so the answer is a hook. \"Before\" means PreToolUse.\nWhy the others are wrong: A and B only make the right order more likely. D runs after the refund has already happened."
+  },
+  "hi": {
+   "q": "Ek Claude Agent SDK returns agent mein traces dikhate hain ki refund tool kabhi-kabhi fraud-check tool ka result aane se pehle hi chal jaata hai. Policy kehti hai ki koi bhi refund execute hone se pehle fraud check poora hona chahiye. Sabse best change kya hai?",
+   "x": "Clue words: 'Policy requires', 'before any refund executes'.\nKaise pata kare: 'Requires' ka matlab hai ise code mein enforce karna hai, sirf encourage nahi, to answer hook hai. 'Before' ka matlab PreToolUse.\nBaaki galat kyun: A aur B sirf sahi order ke chances badhate hain. D refund ho jaane ke baad chalta hai."
+  }
+ },
+ {
+  "n": 6,
+  "id": "6",
+  "d": "Prompt revision",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "A retail company uses Claude to write product descriptions from supplier data. The developer added one sample description, for a cast iron pan, to the end of the single user message, directly after the supplier fields and with no label. The regression evaluation now shows that about 10 percent of outputs for other products mention pan-specific details such as seasoning and stovetop use, as if the sample were part of the record. Length, tone and promotional-claim checks pass. The developer wants the change that removes this at its cause while keeping the example. Which change is best?",
+   "o": {
+    "A": "Add four more unlabelled sample descriptions after the first one in the user message so the model sees a wider range of products.",
+    "B": "Remove the sample and rely on a longer written description of the expected style and structure.",
+    "C": "Move the sample into the system prompt, wrap it in labelled example tags, and state that it shows format only and is not product data, with the supplier fields kept in their own tags in the user turn.",
+    "D": "Add a post-processing check that rejects any description containing words from the sample and regenerates it."
+   },
+   "x": "Clue words: \"directly after the supplier fields and with no label\", \"as if the sample were part of the record\", goal \"removes this at its cause while keeping the example\".\nHow to find it: The goal has two conditions: fix the cause and keep the example. The question states the cause: an unlabelled example sitting next to the data. The fix is to label it and separate it, which is C.\nWhy the others are wrong: A adds more unlabelled examples, so the confusion stays. B deletes the example, which breaks \"keep\". D catches the symptom after generation, not the cause."
+  },
+  "hi": {
+   "q": "Ek retail company supplier data se product descriptions likhne ke liye Claude use karti hai. Developer ne ek sample description (cast iron pan ki) single user message ke end mein add kiya, seedha supplier fields ke baad aur bina kisi label ke. Ab regression evaluation dikhata hai ki doosre products ke lagbhag 10 percent outputs mein pan-specific details aate hain, jaise seasoning aur stovetop use, jaise sample record ka hi hissa ho. Length, tone aur promotional-claim checks pass hote hain. Developer aisa change chahta hai jo example rakhte hue is problem ko jad (cause) se hata de. Sabse best change kaunsa hai?",
+   "x": "Clue words: 'directly after the supplier fields and with no label', 'as if the sample were part of the record', goal 'removes this at its cause while keeping the example'.\nKaise pata kare: Goal mein do conditions hain: cause fix karo aur example rakho. Question cause bata deta hai: data ke bagal mein baitha unlabelled example. Fix hai use label karo aur alag karo, yani C.\nBaaki galat kyun: A aur unlabelled examples add karta hai, to confusion rehta hai. B example hata deta hai, jo 'keep' tod deta hai. D generation ke baad symptom pakadta hai, cause nahi."
+  }
+ },
+ {
+  "n": 7,
+  "id": "7",
+  "d": "Failure-mode diagnosis",
+  "m": false,
+  "a": "B",
+  "en": {
+   "q": "A fintech support agent is asked when a customer's most recent card payment posted. It answers 'March 3', but the customer's statement shows the payment posted on March 13. The agent called get_transactions once and no error was raised. The team has the tool service's own response log and the full request payload that was sent to the model, but has not yet read either one. The same wrong date appears when the request is replayed. Which first step best isolates whether the failure originates in the integration layer or in the model output?",
+   "o": {
+    "A": "Add a rule to the system prompt telling the model to double-check every date it reports against the tool result before answering.",
+    "B": "Compare the tool service's logged response for this call with the tool result in the request payload sent to the model, then check the model's date against both.",
+    "C": "Switch the agent to a larger model and see whether the date becomes correct.",
+    "D": "Replay the request 20 times at temperature 0 and count how often the wrong date appears."
+   },
+   "x": "Clue words: \"first step\", \"isolates whether ... integration layer or ... model\", \"has the response log and the request payload but has not yet read either one\", \"same wrong date ... when replayed\".\nHow to find it: \"First step\" plus \"isolate\" means a diagnosis, not a fix. The question even hands you two pieces of evidence you haven't looked at yet. The answer is to compare them. Comparing the tool's output with what the model received splits the pipeline exactly at the boundary.\nWhy the others are wrong: A and C are fixes made before you know the cause. D: the bug already reproduces every time, so more replays tell you nothing new."
+  },
+  "hi": {
+   "q": "Ek fintech support agent se poocha jaata hai ki customer ka sabse recent card payment kab post hua. Woh 'March 3' bolta hai, par customer ke statement mein payment March 13 ko post dikhta hai. Agent ne get_transactions ek baar call kiya aur koi error nahi aaya. Team ke paas tool service ka apna response log hai aur model ko bheja gaya full request payload bhi, par abhi tak dono mein se koi nahi padha. Request replay karne par bhi wahi galat date aati hai. Kaunsa first step sabse achhe se isolate karta hai ki failure integration layer mein hai ya model output mein?",
+   "x": "Clue words: 'first step', 'isolates whether ... integration layer or ... model', 'has the response log and the request payload but has not yet read either one', 'same wrong date ... when replayed'.\nKaise pata kare: 'First step' plus 'isolate' ka matlab diagnosis hai, fix nahi. Question khud do evidence de raha hai jo aapne abhi dekhe nahi. Answer hai dono ko compare karo. Tool ka output aur model ko jo mila, unko compare karne se pipeline theek boundary par split ho jaati hai.\nBaaki galat kyun: A aur C cause jaane bina kiye gaye fixes hain. D: bug pehle se har baar reproduce hota hai, to zyada replays se kuch naya pata nahi chalta."
+  }
+ },
+ {
+  "n": 8,
+  "id": "8",
+  "d": "Agent architecture",
+  "m": true,
+  "a": "BD",
+  "en": {
+   "q": "During an investigation of a complex loan packet, the payments subagent times out repeatedly and returns no findings. A misclassified packet carries a regulatory penalty, and every decision must be auditable. Which TWO responses should the system use?",
+   "o": {
+    "A": "Drop the payments portion and decide on the available evidence without noting it.",
+    "B": "Mark the investigation incomplete and escalate the packet to human review with the gap recorded.",
+    "C": "Raise the orchestrator's maximum turn count so that it can wait longer.",
+    "D": "Retry transient failures a limited number of times with backoff, recording each attempt.",
+    "E": "Have the orchestrator infer the likely payment findings from the other evidence."
+   },
+   "x": "Clue words: \"times out repeatedly\", \"regulatory penalty\", \"every decision must be auditable\".\nHow to find it: There are two needs: try to recover, and if that fails, don't decide on missing evidence. Bounded, logged retries cover the first (D). Escalating with the gap recorded covers the second (B). Both keep the audit trail complete.\nWhy the others are wrong: A hides the gap. E invents evidence. C changes the orchestrator, but the failing part is the subagent."
+  },
+  "hi": {
+   "q": "Ek complex loan packet ki investigation ke dauraan payments subagent baar-baar time out hota hai aur koi findings return nahi karta. Galat classify hue packet par regulatory penalty lagti hai, aur har decision auditable hona chahiye. System ko kaunse DO responses use karne chahiye? (Do chuno.)",
+   "x": "Clue words: 'times out repeatedly', 'regulatory penalty', 'every decision must be auditable'.\nKaise pata kare: Do zaroortein hain: recover karne ki koshish karo, aur agar woh fail ho to missing evidence par decide mat karo. Limited, logged retries pehli zaroorat cover karte hain (D). Gap record karke escalate karna doosri cover karta hai (B). Dono audit trail complete rakhte hain.\nBaaki galat kyun: A gap ko chhupa deta hai. E evidence gadh leta hai. C orchestrator badalta hai, par fail hone wala hissa subagent hai."
+  }
+ },
+ {
+  "n": 9,
+  "id": "9",
+  "d": "MCP OAuth",
+  "m": false,
+  "a": "B",
+  "en": {
+   "q": "A fintech company runs its transaction-reporting MCP server over streamable HTTP and protects it with OAuth access tokens from the company identity provider. A Claude Code user connects for the first time and sends a tool request with no token. The client has no stored configuration for the identity provider and must discover it from the server's own responses. The server must reject any token that was not issued for it, and must read the token's scopes only after the token itself is trusted. In which order do the steps of this first successful request occur, starting after the unauthenticated request arrives?\n\n1. The client fetches the protected resource metadata and learns which authorization server to use.\n2. The server replies with HTTP 401 and a WWW-Authenticate header that points to its protected resource metadata.\n3. The server checks the token's scope and the user's role against the requested tool, then runs it.\n4. The server validates the token's signature, issuer, expiry and audience.\n5. The client sends the user through sign-in with the identity provider and obtains an access token for the MCP server.\n6. The client retries the request with the access token in the Authorization header.",
+   "o": {
+    "A": "1, 2, 5, 6, 4, 3",
+    "B": "2, 1, 5, 6, 4, 3",
+    "C": "2, 1, 5, 6, 3, 4",
+    "D": "2, 5, 1, 6, 3, 4",
+    "E": "2, 5, 1, 6, 4, 3"
+   },
+   "x": "Clue words: \"has no stored configuration\" and \"must discover it from the server's own responses\", \"read the token's scopes only after the token itself is trusted\".\nHow to find it: The question gives you the order rules. Build the chain:\n• The client knows nothing, so the first event must be the server's reply: 2.\n• That reply points to the metadata, so the client reads it next: 1.\n• Only now does the client know where to sign in: 5.\n• It retries with the token: 6.\n• \"Only after the token is trusted\" means validate first (4), then check scopes (3).\nOnly B matches. A puts 1 before 2. C and D check scopes before validating. E signs in before reading the metadata, which is impossible because the client doesn't yet know which identity provider to use."
+  },
+  "hi": {
+   "q": "Ek fintech company apna transaction-reporting MCP server streamable HTTP par chalati hai aur use company identity provider ke OAuth access tokens se protect karti hai. Ek Claude Code user pehli baar connect karta hai aur bina token ke tool request bhejta hai. Client ke paas identity provider ki koi stored configuration nahi hai, use server ke apne responses se discover karna hoga. Server ko har woh token reject karna hai jo uske liye issue nahi hua, aur token ke scopes tabhi padhne hain jab token khud trusted ho jaye. Unauthenticated request aane ke baad se shuru karke, is pehli successful request ke steps kis order mein hote hain?\n\n1. Client protected resource metadata fetch karta hai aur seekhta hai ki kaunsa authorization server use karna hai.\n2. Server HTTP 401 aur ek WWW-Authenticate header ke saath reply karta hai jo uske protected resource metadata ki taraf point karta hai.\n3. Server token ka scope aur user ka role requested tool ke against check karta hai, phir tool chalata hai.\n4. Server token ka signature, issuer, expiry aur audience validate karta hai.\n5. Client user ko identity provider ke sign-in se guzarta hai aur MCP server ke liye access token leta hai.\n6. Client Authorization header mein access token ke saath request retry karta hai.",
+   "x": "Clue words: 'has no stored configuration' aur 'must discover it from the server's own responses', 'read the token's scopes only after the token itself is trusted'.\nKaise pata kare: Question order ke rules khud deta hai. Chain banao:\n• Client ko kuch pata nahi, to pehla event server ka reply hi hoga: 2.\n• Woh reply metadata ki taraf point karta hai, to client agla use padhta hai: 1.\n• Ab jaake client ko pata hai ki sign in kahan karna hai: 5.\n• Woh token ke saath retry karta hai: 6.\n• 'Only after the token is trusted' ka matlab pehle validate (4), phir scopes check (3).\nSirf B match karta hai. A 1 ko 2 se pehle rakhta hai. C aur D validate karne se pehle scopes check karte hain. E metadata padhne se pehle sign in karta hai, jo impossible hai kyunki client ko abhi pata hi nahi ki kaunsa identity provider use karna hai."
+  }
+ },
+ {
+  "n": 10,
+  "id": "10",
+  "d": "Evaluation design",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "A retail company runs a product-question assistant and plans to gate releases on an LLM judge that marks accuracy, catalog grounding and brand voice. The current judge sees only the question and the answer and has no reference data. The retrieved catalog records are saved with each conversation, and a written brand guide exists. Several hundred human-labeled conversations have already been split into a tuning half and a held-out half. The developer will revise the judge prompt more than once and needs an agreement figure that is not inflated by that revising. Put the steps in the order the developer should perform them.\n\n1. Compute agreement with the human labels for each criterion and read the disagreements.\n2. Revise the judge prompt to address the disagreement patterns and rerun on the tuning half.\n3. Change the judge input to include the saved catalog record and the brand guide, with a separate pass or fail criterion for each goal.\n4. Run the revised judge on the tuning half of the labeled conversations.\n5. Freeze the judge prompt and use it as the release gate on the golden set.\n6. Run the final judge once on the held-out half and record agreement per criterion.",
+   "o": {
+    "A": "3, 4, 1, 2, 5, 6",
+    "B": "3, 4, 2, 1, 6, 5",
+    "C": "3, 4, 1, 2, 6, 5",
+    "D": "4, 1, 3, 2, 6, 5",
+    "E": "3, 4, 1, 6, 2, 5"
+   },
+   "x": "Clue words: \"has no reference data\" (fix that first), \"will revise ... more than once\", \"agreement figure that is not inflated by that revising\".\nHow to find it:\n• The judge is blind without reference data, so give it the data first: 3.\n• Then follow the tuning loop: run (4), measure and read disagreements (1), revise (2).\n• \"Not inflated by revising\" means the held-out run comes after all revisions, and only once: 6.\n• Gate last: 5.\nE ran the held-out half before revising. Any revision made after seeing held-out results makes that score look better than it really is. Rule of thumb: the held-out set is the final exam. Sit it once, at the end."
+  },
+  "hi": {
+   "q": "Ek retail company product-question assistant chalati hai aur releases ko ek LLM judge par gate karna chahti hai jo accuracy, catalog grounding aur brand voice mark karta hai. Abhi ka judge sirf question aur answer dekhta hai, uske paas koi reference data nahi. Har conversation ke saath retrieved catalog records save hote hain, aur ek likha hua brand guide bhi hai. Kuch sau human-labeled conversations pehle se tuning half aur held-out half mein split hain. Developer judge prompt ko ek se zyada baar revise karega aur use aisa agreement figure chahiye jo is revising se inflate na ho. Steps ko us order mein lagao jismein developer ko karne chahiye.\n\n1. Har criterion ke liye human labels ke saath agreement compute karo aur disagreements padho.\n2. Disagreement patterns ko address karne ke liye judge prompt revise karo aur tuning half par dobara chalao.\n3. Judge input badlo taaki usme saved catalog record aur brand guide ho, aur har goal ke liye alag pass ya fail criterion ho.\n4. Revised judge ko labeled conversations ke tuning half par chalao.\n5. Judge prompt freeze karo aur use golden set par release gate ki tarah use karo.\n6. Final judge ko held-out half par ek baar chalao aur har criterion ka agreement record karo.",
+   "x": "Clue words: 'has no reference data' (pehle ise fix karo), 'will revise ... more than once', 'agreement figure that is not inflated by that revising'.\nKaise pata kare:\n• Reference data ke bina judge andha hai, to pehle use data do: 3.\n• Phir tuning loop follow karo: run (4), measure karo aur disagreements padho (1), revise (2).\n• 'Not inflated by revising' ka matlab held-out run saare revisions ke baad aata hai, aur sirf ek baar: 6.\n• Gate sabse aakhir mein: 5.\nE ne revise karne se pehle held-out half chala diya. Held-out results dekhne ke baad kiya gaya koi bhi revision us score ko asli se behtar dikhata hai. Rule of thumb: held-out set final exam hai. Use ek baar, aakhir mein do."
+  }
+ },
+ {
+  "n": 11,
+  "id": "11",
+  "d": "Context management",
+  "m": false,
+  "a": "E",
+  "en": {
+   "q": "A coding agent is two hours into a session on a large repository. Each edit is followed by a full test run that prints about 5,000 lines, and the agent has run the suite 12 times. Those logs and a few large file listings now fill about 75 percent of the context window. The agent has started ignoring constraints from the start of the session, and each turn is slower and more expensive. The goal is unchanged and the agent's reasoning has been sound. The developer wants to keep this session. The latest run is still needed for the failure being fixed. The agent has recorded conclusions in its running notes for only the first eight runs, not for the four after that. The developer wants the existing context fixed before the tooling is changed. Put the actions in the order the developer should take them.\n\n1. Measure what fills the context and confirm that old test logs and file listings are the bulk.\n2. Give the agent a task that touches a start-of-session constraint and check that it follows the constraint.\n3. Have the agent add its conclusions from the four unrecorded older runs to its running notes.\n4. Clear the older test logs and file listings, keeping the latest run, with short placeholders left behind.\n5. Change the test command so later runs print only failing test names, assertion messages and the pass/fail count.",
+   "o": {
+    "A": "1, 4, 3, 5, 2",
+    "B": "2, 1, 3, 4, 5",
+    "C": "1, 4, 3, 2, 5",
+    "D": "1, 3, 5, 4, 2",
+    "E": "1, 3, 4, 5, 2"
+   },
+   "x": "Clue words: Each sentence in the question pins one step in place:\n\"reasoning has been sound\", \"goal is unchanged\" → Confirm the cause is bloat before acting: 1 first\n\"conclusions ... only for the first eight runs, not the four after\" → Save those notes before clearing: 3 before 4\n\"latest run is still needed\" → Clear, but keep the latest run: step 4 as written\n\"existing context fixed before the tooling is changed\" → 4 before 5\n(no clue needed) → Check the constraint is followed again at the end to confirm the fix: 2 last\nHow to find it: Use the pattern diagnose, preserve, clean, prevent, verify. That gives 1, 3, 4, 5, 2.\nWhy the others are wrong: B tests first, which only shows the symptom you already know about. A and C clear before saving the notes, so four runs' conclusions are lost. D changes the tooling before cleaning, which goes against what the developer asked for."
+  },
+  "hi": {
+   "q": "Ek coding agent ek badi repository par session mein do ghante se hai. Har edit ke baad full test run hota hai jo lagbhag 5,000 lines print karta hai, aur agent suite 12 baar chala chuka hai. Woh logs aur kuch badi file listings ab context window ka lagbhag 75 percent bhar rahe hain. Agent session ki shuruaat ke constraints ignore karne laga hai, aur har turn slow aur mehenga ho raha hai. Goal wahi hai aur agent ki reasoning sahi rahi hai. Developer yahi session rakhna chahta hai. Latest run abhi bhi us failure ke liye chahiye jo fix ho raha hai. Agent ne apne running notes mein conclusions sirf pehle aath runs ke likhe hain, uske baad ke chaar ke nahi. Developer chahta hai ki tooling badalne se pehle existing context theek ho. Actions ko us order mein lagao jismein developer ko lene chahiye.\n\n1. Measure karo ki context kis cheez se bhara hai aur confirm karo ki zyada hissa purane test logs aur file listings ka hai.\n2. Agent ko aisa task do jo start-of-session constraint ko chhuta ho, aur check karo ki woh constraint follow karta hai.\n3. Agent se chaar unrecorded purane runs ke conclusions apne running notes mein add karwao.\n4. Purane test logs aur file listings clear karo, latest run rakh kar, peeche chhote placeholders chhod kar.\n5. Test command badlo taaki aage ke runs sirf failing test names, assertion messages aur pass/fail count print karein.",
+   "x": "Clue words: Question ka har sentence ek step ko jagah par fix karta hai:\n'reasoning has been sound', 'goal is unchanged' → Action se pehle confirm karo ki cause bloat hai: 1 pehle\n'conclusions ... only for the first eight runs, not the four after' → Clear karne se pehle woh notes save karo: 3, 4 se pehle\n'latest run is still needed' → Clear karo, par latest run rakho: step 4 jaisa likha hai\n'existing context fixed before the tooling is changed' → 4, 5 se pehle\n(koi clue nahi chahiye) → Fix confirm karne ke liye aakhir mein check karo ki constraint phir follow ho raha hai: 2 aakhir mein\nKaise pata kare: Pattern use karo: diagnose, preserve, clean, prevent, verify. Isse 1, 3, 4, 5, 2 milta hai.\nBaaki galat kyun: B pehle test karta hai, jo sirf woh symptom dikhata hai jo aapko pehle se pata hai. A aur C notes save karne se pehle clear karte hain, to chaar runs ke conclusions kho jaate hain. D cleaning se pehle tooling badalta hai, jo developer ki maang ke khilaf hai."
+  }
+ },
+ {
+  "n": 12,
+  "id": "12",
+  "d": "Configuration and SDLC",
+  "m": false,
+  "a": "D",
+  "en": {
+   "q": "Production is pinned to a dated model snapshot, and prompts are versioned. The team wants to move production to a newer snapshot. Development, staging and production each read the model identifier from their own configuration. What is the best first step?",
+   "o": {
+    "A": "Rewrite the production prompts to suit the newer snapshot before running any comparison at all.",
+    "B": "Switch production to the newer snapshot during low traffic and watch the quality metrics closely.",
+    "C": "Replace the pinned identifier with the model alias so production tracks new snapshots automatically.",
+    "D": "Run the evaluation suite in staging with the newer snapshot and current prompts against a baseline."
+   },
+   "x": "Clue words: \"best first step\", \"pinned\", \"prompts are versioned\", \"each read the model identifier from their own configuration\".\nHow to find it: \"Their own configuration\" tells you staging can be switched on its own, so test there first. \"First step\" means measure before you change anything else. Change one variable: the model, with the current prompts.\nWhy the others are wrong: A changes prompts and model together, so you can't tell which one caused a change. B tests on real users. C gives up the control that pinning provides."
+  },
+  "hi": {
+   "q": "Production ek dated model snapshot par pinned hai, aur prompts versioned hain. Team production ko ek naye snapshot par le jaana chahti hai. Development, staging aur production teeno model identifier apni-apni configuration se padhte hain. Sabse best first step kya hai?",
+   "x": "Clue words: 'best first step', 'pinned', 'prompts are versioned', 'each read the model identifier from their own configuration'.\nKaise pata kare: 'Their own configuration' batata hai ki staging ko akele switch kiya ja sakta hai, to pehle wahan test karo. 'First step' ka matlab kuch aur badalne se pehle measure karo. Ek hi variable badlo: model, current prompts ke saath.\nBaaki galat kyun: A prompts aur model dono saath badalta hai, to pata nahi chalega kisne change laaya. B real users par test karta hai. C woh control chhod deta hai jo pinning deta hai."
+  }
+ },
+ {
+  "n": 13,
+  "id": "13",
+  "d": "Grounding and citation",
+  "m": false,
+  "a": "A",
+  "en": {
+   "q": "A healthcare SaaS vendor's assistant answers staff questions from policy manuals. One customer has 30 short manuals that rarely change, and all of them are placed in the context of every request. A staff member asks about tuition reimbursement for contractors. No manual covers this, yet the assistant replies with a confident, plausible answer drawn from general HR practice. The system prompt currently says only: Answer staff questions using the policy documents and cite the section. The application must show a fixed message to the user whenever the documents do not contain the answer. What is the best change?",
+   "o": {
+    "A": "Instruct the model to answer only from the supplied documents, to quote the supporting passage before answering, and to return the exact string NOT_FOUND if no passage supports an answer.",
+    "B": "Tell the model that every answer must include a section citation, and treat any reply without a citation as the not-found case.",
+    "C": "Set the temperature to 0 so the model stops producing speculative answers and sticks to the content of the manuals.",
+    "D": "Move the customer to retrieval of the top passages per question, so the model sees less text and is less likely to answer from general knowledge."
+   },
+   "x": "Clue words: \"answer drawn from general HR practice\" (outside knowledge), \"system prompt currently says only\" (no rule against outside knowledge, no way to say \"I don't know\"), \"application must show a fixed message\" (code needs a signal it can detect), \"30 short manuals that rarely change\" (no need for retrieval).\nHow to find it: Three needs: restrict the source, give the model a way to say \"I don't know\", and give the app a signal it can detect. Only A provides all three. The exact NOT_FOUND string is what the app checks for.\nWhy the others are wrong: C: temperature changes randomness, not where facts come from, and a deterministic model still answers from general knowledge. B: the citation rule already exists and failed. D: retrieval solves size and freshness, which aren't the problem here."
+  },
+  "hi": {
+   "q": "Ek healthcare SaaS vendor ka assistant policy manuals se staff ke questions ka answer deta hai. Ek customer ke paas 30 chhote manuals hain jo kabhi-kabhi hi badalte hain, aur sab ke sab har request ke context mein daale jaate hain. Ek staff member contractors ke liye tuition reimbursement ke baare mein poochta hai. Koi bhi manual isko cover nahi karta, phir bhi assistant general HR practice se ek confident, sahi-sa lagne wala answer de deta hai. System prompt abhi sirf itna kehta hai: Answer staff questions using the policy documents and cite the section. Jab bhi documents mein answer na ho, application ko user ko ek fixed message dikhana hai. Sabse achha change kya hai?",
+   "x": "Clue words: \"answer drawn from general HR practice\" (bahar ka knowledge), \"system prompt currently says only\" (bahar ke knowledge ke khilaaf koi rule nahi, \"mujhe nahi pata\" bolne ka koi tareeka nahi), \"application must show a fixed message\" (code ko ek aisa signal chahiye jo woh detect kar sake), \"30 short manuals that rarely change\" (retrieval ki zaroorat nahi).\nKaise pata kare: Teen zaroorat hain: source ko restrict karo, model ko \"mujhe nahi pata\" bolne ka tareeka do, aur app ko detect karne layak signal do. Sirf A teeno deta hai. Exact NOT_FOUND string hi woh cheez hai jo app check karta hai.\nBaaki galat kyun: C: temperature randomness badalta hai, facts kahan se aate hain woh nahi. Deterministic model bhi general knowledge se answer de dega. B: citation wala rule pehle se hai aur fail ho chuka hai. D: retrieval size aur freshness solve karta hai, jo yahan problem hi nahi hai."
+  }
+ },
+ {
+  "n": 14,
+  "id": "14",
+  "d": "Claude Code customization",
+  "m": false,
+  "a": "D",
+  "en": {
+   "q": "After each run, the security review subagent returns several thousand lines to the main session: every file it opened, its raw notes and its tool output. Engineers say the main session is as crowded as it was before the review moved into a subagent. What is the best fix?",
+   "o": {
+    "A": "Turn the subagent into a Skill so the review stays in one context.",
+    "B": "Have engineers run '/clear' as soon as each review comes back.",
+    "C": "Reduce the subagent's tools to Read only and remove Grep and Glob.",
+    "D": "Make the subagent's system prompt require only a short findings list as output."
+   },
+   "x": "Clue words: \"returns several thousand lines to the main session\".\nHow to find it: The problem is what comes back. What controls a subagent's output? Its own system prompt, so tell it to return a short findings list (file, line, severity, fix).\nWhy the others are wrong: A: a Skill runs inside the main session, which adds even more clutter. B: /clear deletes the findings too. C: fewer tools doesn't control output size and weakens the review."
+  },
+  "hi": {
+   "q": "Har run ke baad security review subagent main session ko kai hazaar lines wapas bhejta hai: har file jo usne kholi, uske raw notes aur uska tool output. Engineers kehte hain ki main session utna hi bhara hua hai jitna review ko subagent mein shift karne se pehle tha. Sabse achha fix kya hai?",
+   "x": "Clue words: \"returns several thousand lines to the main session\".\nKaise pata kare: Problem yeh hai ki wapas kya aa raha hai. Subagent ka output kaun control karta hai? Uska apna system prompt. To usse bolo ki sirf ek chhoti findings list return kare (file, line, severity, fix).\nBaaki galat kyun: A: Skill main session ke andar hi chalta hai, isse aur zyada clutter hoga. B: /clear findings ko bhi delete kar deta hai. C: kam tools se output size control nahi hota, aur review kamzor ho jaata hai."
+  }
+ },
+ {
+  "n": 15,
+  "id": "15",
+  "d": "Cost optimization",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "A document-review service runs its nightly backlog as realtime requests. Usage data shows the backlog accounts for 40 percent of total monthly spend, and the other 60 percent comes from interactive requests that users wait on. Results of the backlog are read the next afternoon, so a delay of several hours is acceptable. Batch processing is billed at 50 percent of the standard price for both input and output tokens. The developer plans to move the whole backlog to batch processing and must report the expected effect on total monthly spend. Which estimate is correct?",
+   "o": {
+    "A": "Total spend falls by about 10 percent, because only the interactive share benefits from the lower batch price.",
+    "B": "Total spend falls by about 50 percent, because batch processing halves the price of the requests it handles.",
+    "C": "Total spend falls by about 20 percent, because the 40 percent backlog share is billed at half price and the rest is unchanged.",
+    "D": "Total spend falls by about 40 percent, because the whole backlog is removed from the realtime bill."
+   },
+   "x": "Clue words: \"40 percent of total\", \"50 percent of the standard price\".\nHow to find it: Saving = share that moves × discount = 40% × 50% = 20% of total spend.\nWhy the others are wrong: B applies the discount to everything. D forgets that the batch work is still paid for. A applies the discount to the wrong share."
+  },
+  "hi": {
+   "q": "Ek document-review service apna nightly backlog realtime requests ki tarah chalati hai. Usage data dikhata hai ki backlog total monthly spend ka 40 percent hai, aur baaki 60 percent interactive requests se aata hai jinka users wait karte hain. Backlog ke results agle din dopahar ko padhe jaate hain, isliye kuch ghanton ki delay chalegi. Batch processing input aur output dono tokens ke liye standard price ke 50 percent par bill hoti hai. Developer poora backlog batch processing par le jaana chahta hai aur use total monthly spend par expected effect report karna hai. Kaunsa estimate sahi hai?",
+   "x": "Clue words: \"40 percent of total\", \"50 percent of the standard price\".\nKaise pata kare: Saving = jo share move hota hai × discount = 40% × 50% = total spend ka 20%.\nBaaki galat kyun: B discount sab par laga deta hai. D bhool jaata hai ki batch work ka bhi paisa lagta hai. A discount galat share par lagata hai."
+  }
+ },
+ {
+  "n": 16,
+  "id": "16",
+  "d": "Agent architecture",
+  "m": false,
+  "a": "A",
+  "en": {
+   "q": "A fintech company reviews loan-document packets. Most packets run through a fixed workflow. Packets that need open-ended investigation go to an orchestrator that delegates to subagents. A misclassified packet carries a regulatory penalty, so the team requires a human analyst to decide every investigated packet before it is classified. Compliance requires a complete audit trail and requires that every classification be attributable to one accountable component. The rules for one investigated packet are as follows. The harness already logs every tool call result to the company's own audit store as it happens. The orchestrator's recommendation and its cited record identifiers must be in the audit store before anything checks or relies on them. The analyst is shown a packet only after its citations have been checked against the logged tool results. The analyst's decision and identity must be in the audit store before any classification is set. Deterministic code, not a model, sets the classification and logs which component set it. Arrange the handling of one investigated packet in the order the system should perform these actions.\n\n1. Check each cited record identifier against the logged tool results for the packet.\n2. Store the analyst's decision and identity in the audit store.\n3. Write the orchestrator's recommendation and its cited record identifiers to the audit store.\n4. Have deterministic code set the classification from the analyst's decision and log which component set it.\n5. Receive the orchestrator's recommendation with its cited record identifiers.\n6. Show the analyst the packet with the verified citations and logged evidence.",
+   "o": {
+    "A": "5, 3, 1, 6, 2, 4",
+    "B": "5, 1, 3, 6, 4, 2",
+    "C": "5, 1, 3, 6, 2, 4",
+    "D": "5, 3, 1, 6, 4, 2",
+    "E": "5, 3, 6, 1, 2, 4"
+   },
+   "x": "Clue words: The question writes the rules as \"X before Y\". Turn each into a pair:\nRule in the question → Pair\nYou must receive something before doing anything with it → 5 first\nRecommendation in the audit store \"before anything checks or relies on them\" → 3 before 1\nAnalyst shown the packet \"only after its citations have been checked\" → 1 before 6\nAnalyst's decision stored \"before any classification is set\" → 2 before 4\nHow to find it: Chain the pairs: 5, 3, 1, 6, 2, 4. Only A matches. For long ordering questions, write the \"before\" pairs down and the order builds itself.\nWhy the others are wrong: D sets the classification (4) before the decision is stored (2). If the run crashed at that moment, there would be a classification with no recorded human decision. B and C check citations before logging them. E shows the analyst unverified citations."
+  },
+  "hi": {
+   "q": "Ek fintech company loan-document packets review karti hai. Zyada tar packets ek fixed workflow se chalte hain. Jin packets mein open-ended investigation chahiye, woh ek orchestrator ke paas jaate hain jo subagents ko kaam deta hai. Galat classify hue packet par regulatory penalty lagti hai, isliye team chahti hai ki har investigated packet classify hone se pehle ek human analyst decide kare. Compliance ko poora audit trail chahiye, aur har classification ek accountable component se jodi ja sake. Ek investigated packet ke rules yeh hain. Harness pehle se har tool call result ko company ke apne audit store mein usi waqt log karta hai. Orchestrator ki recommendation aur uske cited record identifiers audit store mein honi chahiye, isse pehle ki koi unhe check kare ya un par rely kare. Analyst ko packet tabhi dikhaya jaata hai jab uske citations logged tool results ke against check ho chuke hon. Analyst ka decision aur identity audit store mein honi chahiye, isse pehle ki koi classification set ho. Classification deterministic code set karta hai, model nahi, aur woh log karta hai ki kis component ne set kiya. Ek investigated packet ki handling ke steps ko us order mein lagao jismein system ko karne chahiye.\n\n1. Har cited record identifier ko packet ke logged tool results ke against check karo.\n2. Analyst ka decision aur identity audit store mein store karo.\n3. Orchestrator ki recommendation aur uske cited record identifiers audit store mein likho.\n4. Deterministic code se analyst ke decision ke basis par classification set karwao aur log karo ki kis component ne set kiya.\n5. Orchestrator ki recommendation uske cited record identifiers ke saath receive karo.\n6. Analyst ko packet verified citations aur logged evidence ke saath dikhao.",
+   "x": "Clue words: Question rules ko \"X before Y\" ki tarah likhta hai. Har rule ko ek pair mein badlo:\nQuestion ka rule → Pair\nKuch bhi karne se pehle use receive karna padega → 5 sabse pehle\nRecommendation audit store mein \"before anything checks or relies on them\" → 3 pehle, phir 1\nAnalyst ko packet \"only after its citations have been checked\" → 1 pehle, phir 6\nAnalyst ka decision \"before any classification is set\" store ho → 2 pehle, phir 4\nKaise pata kare: Pairs ko jodo: 5, 3, 1, 6, 2, 4. Sirf A match karta hai. Lambe ordering questions mein \"before\" wale pairs likh lo, order apne aap ban jaata hai.\nBaaki galat kyun: D classification (4) ko decision store (2) hone se pehle set karta hai. Agar run usi waqt crash ho jaye, to ek classification hogi jiska koi recorded human decision nahi. B aur C citations ko log karne se pehle check karte hain. E analyst ko unverified citations dikhata hai."
+  }
+ },
+ {
+  "n": 17,
+  "id": "17",
+  "d": "Messages API caching",
+  "m": true,
+  "a": "DE",
+  "en": {
+   "q": "A nightly job summarizes about 20,000 patient records and now runs through the Message Batches API. Each request has a shared 4,000-token instruction block and one record. The job is cost-driven and results are needed by morning. The developer expects the shared block to be cached across requests. Today each request puts the record text first in the user message and the shared instruction block after it, with a default cache_control breakpoint on the last block of that message. Usage in the batch results shows cache_creation_input_tokens on most requests and very little cache_read_input_tokens. Batches often take longer than five minutes to process. Which TWO changes make cache hits likely?",
+   "o": {
+    "A": "Concatenate about 50 records into each request's user message so that each request carries more of the shared context.",
+    "B": "Enable streaming on each batch request so the cached prefix is delivered to the model sooner.",
+    "C": "Split the records into many small batches and submit them one after another, so the requests in each batch run close together and share a cache entry.",
+    "D": "Set the breakpoint on the shared block to the 1-hour cache duration instead of the default 5-minute one, because batch requests can be processed well apart in time.",
+    "E": "Move the shared instruction block to the start of each request, in the system prompt, and put the default cache_control breakpoint on its last block, so the cached prefix is identical across requests."
+   },
+   "x": "Clue words: Each of two sentences points to one answer:\n• \"puts the record text first ... shared instruction block after it\": the cache matches on an identical start of the request, so move the shared block to the front. That is E.\n• \"Batches often take longer than five minutes\": the default cache lasts 5 minutes, so use the 1-hour cache. That is D.\nHow to find it: When a question includes an odd detail like \"longer than five minutes\", it is there for a reason. Match it to the option that mentions the same number.\nWhy the others are wrong: C: batch requests run in no guaranteed order, so smaller batches don't control timing. B: batch requests don't support streaming. A breaks the one-record-per-request design and still doesn't create a shared start."
+  },
+  "hi": {
+   "q": "Ek nightly job lagbhag 20,000 patient records summarize karta hai aur ab Message Batches API se chalta hai. Har request mein ek shared 4,000-token instruction block aur ek record hota hai. Job cost-driven hai aur results subah tak chahiye. Developer expect karta hai ki shared block requests ke beech cache hoga. Abhi har request user message mein pehle record text daalti hai aur shared instruction block uske baad, aur us message ke last block par default cache_control breakpoint hai. Batch results ke usage mein zyada tar requests par cache_creation_input_tokens dikhte hain aur cache_read_input_tokens bahut kam. Batches ko process hone mein aksar paanch minute se zyada lagta hai. Kaunse DO changes cache hits ko likely banate hain? (Do chuno.)",
+   "x": "Clue words: Do sentences, har ek ek answer ki taraf ishara karta hai:\n• \"puts the record text first ... shared instruction block after it\": cache request ki identical shuruaat par match karta hai, isliye shared block ko aage le jao. Yeh E hai.\n• \"Batches often take longer than five minutes\": default cache 5 minute chalta hai, isliye 1-hour cache use karo. Yeh D hai.\nKaise pata kare: Jab question mein \"longer than five minutes\" jaisi ajeeb detail ho, woh kisi wajah se hoti hai. Use us option se match karo jismein wahi number hai.\nBaaki galat kyun: C: batch requests kisi guaranteed order mein nahi chalti, isliye chhote batches timing control nahi karte. B: batch requests streaming support nahi karti. A one-record-per-request design tod deta hai aur phir bhi shared shuruaat nahi banata."
+  }
+ },
+ {
+  "n": 18,
+  "id": "18",
+  "d": "API key handling",
+  "m": true,
+  "a": "AC",
+  "en": {
+   "q": "A startup runs nine Claude-powered backend services, each calling the Anthropic API with its own workspace-scoped key held in a secrets manager. None of the keys has been changed in twenty months. Nobody can say which service uses which key, who created it, or when it was issued. A new security policy requires every key to be rotated at least every 90 days, and the team must meet it without causing outages. The keys are not in any client and no leak is suspected. Which TWO actions should the developer take?",
+   "o": {
+    "A": "Build an inventory that records, for each key, the owning service, workspace, responsible person and creation date, and schedule each next rotation from the creation date.",
+    "B": "Rotate keys only when a developer leaves the company or a leak is suspected, because event-driven rotation avoids unnecessary changes.",
+    "C": "For each service, create a replacement key in the same workspace, deploy it through the secrets manager, confirm in per-key usage that the old key has no remaining traffic, then disable and revoke the old key.",
+    "D": "Re-encrypt each existing key value with a new secrets manager encryption key on the schedule, and keep the keys themselves unchanged.",
+    "E": "Revoke all nine keys in one maintenance window and fix whichever services fail, so that unknown key usage is discovered quickly."
+   },
+   "x": "Clue words: \"Nobody can say which service uses which key\" points to an inventory (A). \"without causing outages\" points to overlap rotation (C). \"No leak is suspected\" means no emergency revoke.\nHow to find it: Two requirements, two answers: know what you have, then rotate safely.\nWhy the others are wrong: B doesn't meet a 90-day maximum age. D doesn't change the key at all. E causes the outage the question forbids."
+  },
+  "hi": {
+   "q": "Ek startup nau Claude-powered backend services chalata hai, har ek apni workspace-scoped key se Anthropic API call karti hai, jo ek secrets manager mein rakhi hai. Bees mahine se koi key nahi badli gayi. Koi nahi bata sakta ki kaunsi service kaunsi key use karti hai, kisne banayi, ya kab issue hui. Ek nayi security policy kehti hai ki har key kam se kam har 90 din mein rotate ho, aur team ko yeh bina outage ke karna hai. Keys kisi client mein nahi hain aur kisi leak ka shaq nahi hai. Developer ko kaunse DO actions lene chahiye? (Do chuno.)",
+   "x": "Clue words: \"Nobody can say which service uses which key\" inventory (A) ki taraf ishara karta hai. \"without causing outages\" overlap rotation (C) ki taraf. \"No leak is suspected\" matlab emergency revoke nahi.\nKaise pata kare: Do requirements, do answers: pehle jaano tumhare paas kya hai, phir safely rotate karo.\nBaaki galat kyun: B 90-day maximum age poora nahi karta. D key ko badalta hi nahi. E wahi outage karta hai jo question mana karta hai."
+  }
+ },
+ {
+  "n": 19,
+  "id": "19",
+  "d": "Generation mechanics",
+  "m": false,
+  "a": "E",
+  "en": {
+   "q": "A code-explanation feature sends each request with max_tokens set to 1,024 on a model with a 200,000-token context window. Long explanations sometimes stop before they finish. The team wants the app to handle this at runtime. When a response is cut off at the output cap, the app should retry once with a larger cap that is guaranteed to fit the window. The room calculation should run only for responses that need it, and the log entry should describe the retry that was actually sent. Place the steps in the order the app should perform them.\n\n1. Record the truncation and the retry so the rate of cap hits can be monitored.\n2. Read the stop reason on the response.\n3. Determine that the stop reason is max_tokens rather than a normal end of turn.\n4. Count the input tokens for the request and subtract them from the context window to find the room left for output.\n5. Resend the request with a larger max_tokens that stays within that remaining room.",
+   "o": {
+    "A": "4, 2, 3, 5, 1",
+    "B": "3, 2, 4, 5, 1",
+    "C": "2, 3, 4, 1, 5",
+    "D": "2, 3, 5, 4, 1",
+    "E": "2, 3, 4, 5, 1"
+   },
+   "x": "Clue words: Each phrase pins one step:\n• You can't decide on the stop reason before reading it: 2 before 3.\n• \"room calculation should run only for responses that need it\": 4 after 3.\n• \"guaranteed to fit the window\": calculate the room (4) before resending (5).\n• \"log entry should describe the retry that was actually sent\": log (1) after the resend (5).\nHow to find it: Read, decide, calculate, act, log: 2, 3, 4, 5, 1.\nWhy the others are wrong: C logs before the retry, so the log can't describe the retry. A calculates the room for every response. B decides before reading. D resends before knowing the room."
+  },
+  "hi": {
+   "q": "Ek code-explanation feature har request max_tokens 1,024 ke saath bhejta hai, ek model par jiska context window 200,000 tokens hai. Lambe explanations kabhi-kabhi poore hone se pehle ruk jaate hain. Team chahti hai ki app isko runtime par handle kare. Jab response output cap par kat jaye, app ek baar bade cap ke saath retry kare jo window mein fit hone ki guarantee ho. Room calculation sirf un responses ke liye chale jinhe zaroorat hai, aur log entry us retry ko describe kare jo actually bheja gaya. Steps ko us order mein lagao jismein app ko karne chahiye.\n\n1. Truncation aur retry ko record karo taaki cap hits ka rate monitor ho sake.\n2. Response par stop reason padho.\n3. Tay karo ki stop reason max_tokens hai, normal end of turn nahi.\n4. Request ke input tokens count karo aur unhe context window se ghatao, taaki output ke liye bacha room pata chale.\n5. Request ko bade max_tokens ke saath dobara bhejo jo us bache hue room ke andar rahe.",
+   "x": "Clue words: Har phrase ek step fix karta hai:\n• Stop reason padhne se pehle uspar decide nahi kar sakte: 2 pehle, phir 3.\n• \"room calculation should run only for responses that need it\": 4, 3 ke baad.\n• \"guaranteed to fit the window\": resend (5) se pehle room calculate karo (4).\n• \"log entry should describe the retry that was actually sent\": log (1) resend (5) ke baad.\nKaise pata kare: Padho, decide karo, calculate karo, action lo, log karo: 2, 3, 4, 5, 1.\nBaaki galat kyun: C retry se pehle log karta hai, isliye log retry describe nahi kar sakta. A har response ke liye room calculate karta hai. B padhne se pehle decide karta hai. D room jaane se pehle resend karta hai."
+  }
+ },
+ {
+  "n": 20,
+  "id": "20",
+  "d": "Failure-mode diagnosis",
+  "m": true,
+  "a": "AC",
+  "en": {
+   "q": "A fintech support agent is told at turn 4 of a session that the customer does not want any overdraft or credit product suggestions. The session is paused and resumed the next day. On resume, the integration layer reloads only the last 10 stored messages. At turn 6 after the resume, the agent suggests an overdraft product. The request trace shows the turn 4 message is absent from the reloaded context. The full stored transcript would use about 12 percent of the context window. The model's reply is consistent with the context it received, and tool results reached the model intact. Which TWO changes best address the cause of this failure?",
+   "o": {
+    "A": "Change the resume step to load the full stored transcript, since it fits comfortably within the context budget.",
+    "B": "Set temperature to 0 so the model applies the context it has more consistently.",
+    "C": "Record the customer's stated constraints as structured session state when they are given, and inject that state into every request, including resumed ones.",
+    "D": "Switch to a model with a larger context window so that more history fits on each request.",
+    "E": "Add a line to the system prompt telling the model to remember any restrictions the customer gave earlier in the conversation."
+   },
+   "x": "Clue words: \"reloads only the last 10\" (the cause), \"turn 4 message is absent\", \"full transcript would use about 12 percent\" (loading it all is cheap), \"model's reply is consistent with the context it received\" (not the model's fault).\nHow to find it: The question tells you the model did nothing wrong, so remove every model-side option (B, E, D). That leaves the loader fix (A) and durable session state (C).\nWhy the others are wrong: E asks the model to remember a message it never received. B: temperature doesn't add missing context. D: the window is only 12% full, so size isn't the limit."
+  },
+  "hi": {
+   "q": "Ek fintech support agent ko session ke turn 4 par bataya jaata hai ki customer ko koi overdraft ya credit product suggestion nahi chahiye. Session pause hota hai aur agle din resume hota hai. Resume par integration layer sirf last 10 stored messages reload karti hai. Resume ke baad turn 6 par agent ek overdraft product suggest kar deta hai. Request trace dikhata hai ki turn 4 ka message reloaded context mein nahi hai. Poora stored transcript context window ka lagbhag 12 percent lega. Model ka reply use mile context ke hisaab se sahi hai, aur tool results model tak sahi-salamat pahunche. Is failure ke cause ko kaunse DO changes sabse achhe se address karte hain? (Do chuno.)",
+   "x": "Clue words: \"reloads only the last 10\" (yahi cause hai), \"turn 4 message is absent\", \"full transcript would use about 12 percent\" (sab load karna sasta hai), \"model's reply is consistent with the context it received\" (model ki galti nahi).\nKaise pata kare: Question khud bolta hai ki model ne kuch galat nahi kiya, to har model-side option hata do (B, E, D). Bachte hain loader fix (A) aur durable session state (C).\nBaaki galat kyun: E model se ek aisa message yaad rakhne ko kehta hai jo use mila hi nahi. B: temperature missing context nahi jodta. D: window sirf 12% bhara hai, to size limit nahi hai."
+  }
+ },
+ {
+  "n": 21,
+  "id": "21",
+  "d": "MCP transport",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "A fintech company's transaction-reporting MCP server runs only over stdio, launched as a subprocess on one developer's machine. It opens a connection pool to the transaction database, and the database caps the account used by this server at 20 concurrent connections. About 200 analysts on distributed teams and several hosted Claude applications now need to use it. The platform team suggests the quickest route: give each Claude Code user an SSH command that launches the existing stdio server on a shared jump host, so the server code stays unchanged. The developer must choose the transport and deployment so that all of these clients can connect without exceeding the database cap. Which approach should the developer take?",
+   "o": {
+    "A": "Launch one stdio server process per user on a shared jump host through SSH, and give each process a smaller connection pool.",
+    "B": "Package the stdio server and have every analyst run it locally, pointing each copy at the production database.",
+    "C": "Deploy the server once as a network service over streamable HTTP, so all clients connect to a single instance that shares one bounded connection pool.",
+    "D": "Keep the stdio server and place a custom WebSocket relay in front of it that starts one new server process for each incoming client connection."
+   },
+   "x": "Clue words: \"caps ... at 20 concurrent connections\", \"200 analysts\", \"hosted Claude applications\", \"the quickest route\" (a suggestion inside the question is often the trap), goal \"all of these clients ... without exceeding the cap\".\nHow to find it: Count the connection pools. Any option with one process per user gives 200 pools against a limit of 20, so it fails. Hosted apps can't start a local subprocess, so they need a network transport. One shared network instance is the only design that passes both checks: C.\nWhy the others are wrong: B creates 200 local copies, each with its own pool, and hosted apps still can't connect. A is the platform team's \"quickest route\", which still gives one pool per user. D is a non-standard relay that also starts one process per client."
+  },
+  "hi": {
+   "q": "Ek fintech company ka transaction-reporting MCP server sirf stdio par chalta hai, ek developer ki machine par subprocess ki tarah launch hota hai. Yeh transaction database se ek connection pool kholta hai, aur database is server ke account ko 20 concurrent connections par cap karta hai. Ab distributed teams ke lagbhag 200 analysts aur kai hosted Claude applications ko ise use karna hai. Platform team sabse quick raasta suggest karti hai: har Claude Code user ko ek SSH command do jo existing stdio server ko ek shared jump host par launch kare, taaki server code waisa hi rahe. Developer ko aisa transport aur deployment chunna hai ki yeh saare clients database cap tode bina connect kar sakein. Developer ko kaunsa approach lena chahiye?",
+   "x": "Clue words: \"caps ... at 20 concurrent connections\", \"200 analysts\", \"hosted Claude applications\", \"the quickest route\" (question ke andar diya gaya suggestion aksar trap hota hai), goal \"all of these clients ... without exceeding the cap\".\nKaise pata kare: Connection pools gino. Jis option mein har user ka ek process hai, usmein 20 ki limit ke against 200 pools banenge, to woh fail. Hosted apps local subprocess start nahi kar sakte, unhe network transport chahiye. Ek shared network instance hi aisa design hai jo dono checks pass karta hai: C.\nBaaki galat kyun: B 200 local copies banata hai, har ek ka apna pool, aur hosted apps phir bhi connect nahi kar sakte. A platform team ka \"quickest route\" hai, jo phir bhi har user ka ek pool deta hai. D ek non-standard relay hai jo bhi har client ke liye ek process start karta hai."
+  }
+ },
+ {
+  "n": 22,
+  "id": "22",
+  "d": "Agent SDK loop",
+  "m": false,
+  "a": "A",
+  "en": {
+   "q": "A returns-processing agent built with the Claude Agent SDK runs inside a custom loop that calls the model, executes requested tools and repeats, and it returns after exactly 6 iterations. On a four-item return, the 6th model response still contains an issue_refund tool request for the last item. The loop returns that response's partial text to the customer as if it were the final answer. Two items are never refunded, and nothing in the logs shows the run was cut off. The developer wants runs that finish to end because the model finished, and wants a runaway run to end in a way that is visible and is never presented to the customer as a completed result. Which change best meets this?",
+   "o": {
+    "A": "Continue the loop while the model's stop reason indicates a tool request, and exit when the model ends its turn. Keep a generous iteration ceiling only as a backstop, and when the ceiling is hit, return an explicit incomplete status for review instead of the partial text.",
+    "B": "Raise the fixed iteration count from 6 to 50 so that multi-item returns finish well inside the limit, and keep returning the last response when the count is reached.",
+    "C": "Exit the loop when the model's text contains a completion phrase such as 'return complete', and remove the iteration limit so that no run is cut off early.",
+    "D": "Add a system prompt instruction telling the model to complete every return within 6 turns and to combine refunds into as few tool calls as possible."
+   },
+   "x": "Clue words: Two requirements: \"end because the model finished\" (use the stop reason) and runaway runs \"visible and never presented as completed\" (keep a ceiling and return an explicit incomplete status).\nHow to find it: Only A covers both. B makes cut-offs rarer but still hides them. C parses free text and removes the safety net. D asks the model to fix a control-flow problem."
+  },
+  "hi": {
+   "q": "Claude Agent SDK se bana ek returns-processing agent ek custom loop mein chalta hai jo model ko call karta hai, requested tools execute karta hai aur repeat karta hai, aur theek 6 iterations ke baad return karta hai. Chaar items wale return par 6th model response mein ab bhi last item ke liye issue_refund tool request hai. Loop us response ka partial text customer ko aise return karta hai jaise woh final answer ho. Do items ka refund kabhi nahi hota, aur logs mein kuch nahi dikhata ki run beech mein kata. Developer chahta hai ki jo runs khatam hote hain woh isliye khatam hon kyunki model ne kaam khatam kiya, aur runaway run aise khatam ho jo visible ho aur customer ko kabhi completed result ki tarah na dikhaya jaye. Kaunsa change isko sabse achhe se poora karta hai?",
+   "x": "Clue words: Do requirements: \"end because the model finished\" (stop reason use karo) aur runaway runs \"visible and never presented as completed\" (ek ceiling rakho aur explicit incomplete status return karo).\nKaise pata kare: Sirf A dono cover karta hai. B cut-offs ko kam karta hai par phir bhi chhupata hai. C free text parse karta hai aur safety net hata deta hai. D model se ek control-flow problem fix karwana chahta hai."
+  }
+ },
+ {
+  "n": 23,
+  "id": "23",
+  "d": "Claude Code CLI",
+  "m": true,
+  "a": "BC",
+  "en": {
+   "q": "A nightly job on a shared build server runs claude -p under a service account while nobody is present. The prompt text comes unchanged from a ticket system, and the job must not edit it. Other Claude Code jobs run on the same server under the same service account. That account's user-level configuration defines several MCP servers that those other jobs rely on. This job has three requirements. First, every run must follow a fixed reporting instruction: end the response with a line that lists the names of failing tests. Claude Code's default system prompt and tool behaviour must stay in place. Second, the run must use only the single MCP server defined in ci-mcp.json, a file the job owns, and must not load the user-level MCP servers. Third, no settings file, CLAUDE.md or committed repository file may be added or changed, and the other jobs must not be affected. Which TWO changes to the job's invocation meet these requirements?",
+   "o": {
+    "A": "Pass the reporting instruction to the run with --system-prompt so that Claude receives it as the system prompt.",
+    "B": "Pass --mcp-config ci-mcp.json together with --strict-mcp-config so that the run uses only that server.",
+    "C": "Pass the reporting instruction to the run with --append-system-prompt so that Claude receives it in every run.",
+    "D": "Add the reporting instruction to the service account's ~/.claude/CLAUDE.md so that every run loads it at startup.",
+    "E": "Define the job's MCP server in the repository's committed .mcp.json so that the run loads it from the project."
+   },
+   "x": "Clue words: \"changes to the job's invocation\" (command-line flags), \"default system prompt ... must stay in place\" (append, don't replace), \"must not load the user-level MCP servers\" (strict), \"no settings file, CLAUDE.md or committed file\" (removes D and E right away).\nHow to find it: Rule 3 removes every option that edits a file (D, E). Of the flags left, rule 1 removes --system-prompt, which replaces the default (A). That leaves B and C, one for each of the first two requirements.\nWhy the others are wrong: D edits CLAUDE.md, and because the service account is shared, it changes every other job too. E edits a committed file and still loads the user-level servers."
+  },
+  "hi": {
+   "q": "Ek shared build server par ek nightly job service account ke under claude -p chalata hai, jab koi present nahi hota. Prompt text ticket system se bina badle aata hai, aur job use edit nahi kar sakta. Usi server par usi service account ke under doosre Claude Code jobs bhi chalte hain. Us account ki user-level configuration kai MCP servers define karti hai jin par woh doosre jobs depend karte hain. Is job ki teen requirements hain. Pehli, har run ek fixed reporting instruction follow kare: response ke end mein ek line ho jo failing tests ke naam list kare. Claude Code ka default system prompt aur tool behaviour waisa hi rahe. Doosri, run sirf ci-mcp.json mein defined single MCP server use kare (yeh file job ki apni hai), aur user-level MCP servers load na kare. Teesri, koi settings file, CLAUDE.md ya committed repository file add ya change na ho, aur doosre jobs par asar na pade. Job ke invocation mein kaunse DO changes in requirements ko poora karte hain? (Do chuno.)",
+   "x": "Clue words: \"changes to the job's invocation\" (command-line flags), \"default system prompt ... must stay in place\" (append karo, replace nahi), \"must not load the user-level MCP servers\" (strict), \"no settings file, CLAUDE.md or committed file\" (D aur E turant hat jaate hain).\nKaise pata kare: Rule 3 har us option ko hata deta hai jo file edit karta hai (D, E). Bache flags mein se rule 1 --system-prompt ko hata deta hai, kyunki woh default ko replace karta hai (A). Bachte hain B aur C, pehli do requirements ke liye ek-ek.\nBaaki galat kyun: D CLAUDE.md edit karta hai, aur service account shared hai isliye har doosre job ko bhi badal deta hai. E ek committed file edit karta hai aur phir bhi user-level servers load karta hai."
+  }
+ },
+ {
+  "n": 24,
+  "id": "24",
+  "d": "Configuration scope",
+  "m": false,
+  "a": "A",
+  "en": {
+   "q": "A repository commits a shared .claude/settings.json that Claude Code reads on developer laptops and in the GitHub Actions workflow. One developer wants to add a permission rule that auto-approves a local debugging command while working in this repository. The rule must not reach teammates, must not take effect in CI, and must not change the developer's sessions in other repositories. What is the best change?",
+   "o": {
+    "A": "Add the rule to .claude/settings.local.json in the repository and keep that file out of version control.",
+    "B": "Add the rule to the shared .claude/settings.json on a short-lived branch and delete it before merging to the main branch.",
+    "C": "Add a line to the root CLAUDE.md telling Claude Code that the debugging command may be run without asking for approval.",
+    "D": "Add the rule to the user-level ~/.claude/settings.json so it stays off the repository and off teammates' machines."
+   },
+   "x": "Clue words: Three \"must not\" rules:\nRule → Removes\nNot teammates → Anything committed: B, C\nNot CI → Anything committed: B, C\nNot other repositories → User-level settings: D\nHow to find it: \"Just me\" plus \"just this repo\" always means .claude/settings.local.json.\nWhy the others are wrong: D is user-level, which applies to every repo you open. C is guidance, not a permission setting, and it's committed."
+  },
+  "hi": {
+   "q": "Ek repository ek shared .claude/settings.json commit karti hai jise Claude Code developer laptops par aur GitHub Actions workflow mein padhta hai. Ek developer ek permission rule add karna chahta hai jo is repository mein kaam karte waqt ek local debugging command ko auto-approve kare. Rule teammates tak nahi pahunchna chahiye, CI mein effect nahi hona chahiye, aur developer ke doosri repositories ke sessions ko nahi badalna chahiye. Sabse achha change kya hai?",
+   "x": "Clue words: Teen \"must not\" rules:\nRule → Kya hatata hai\nTeammates nahi → Jo bhi committed hai: B, C\nCI nahi → Jo bhi committed hai: B, C\nDoosri repositories nahi → User-level settings: D\nKaise pata kare: \"Sirf main\" plus \"sirf yeh repo\" ka matlab hamesha .claude/settings.local.json hota hai.\nBaaki galat kyun: D user-level hai, jo har repo par lagta hai jo tum kholte ho. C sirf guidance hai, permission setting nahi, aur woh committed hai."
+  }
+ },
+ {
+  "n": 25,
+  "id": "25",
+  "d": "Claude Code operation",
+  "m": true,
+  "a": "AD",
+  "en": {
+   "q": "An engineer uses the Claude Code CLI on their laptop in about a dozen repositories and has two requirements. First, quarterly audits sometimes require them to reopen conversations from up to three months ago with claude --resume in any of these repositories. Today, sessions older than about a month no longer appear in the list. Second, in the infra-sandbox repository only, every shell command Claude runs must have AWS_PROFILE=sandbox set. This must not depend on Claude remembering an instruction. The engineer's other repositories must not get this variable, and teammates who clone infra-sandbox must not be affected. No committed file may change. Which TWO changes together meet these requirements?",
+   "o": {
+    "A": "Add AWS_PROFILE with the value sandbox under env in .claude/settings.local.json in infra-sandbox.",
+    "B": "Add a line to a personal CLAUDE.local.md in infra-sandbox telling Claude to prefix every shell command with AWS_PROFILE=sandbox.",
+    "C": "Set cleanupPeriodDays to 120 in the committed .claude/settings.json of each repository the engineer works in.",
+    "D": "Set cleanupPeriodDays to 120 in the engineer's user-level ~/.claude/settings.json.",
+    "E": "Add AWS_PROFILE with the value sandbox under env in the engineer's user-level ~/.claude/settings.json."
+   },
+   "x": "Clue words: Each requirement has a scope word:\nRequirement → Scope word → Right place\nResume old sessions → \"in any of these repositories\" → User-level settings: D\nSet AWS_PROFILE → \"in infra-sandbox only\", \"teammates must not be affected\" → settings.local.json in that repo: A\n\"Sessions older than about a month\" matches the default cleanupPeriodDays of 30. \"Must not depend on Claude remembering\" removes B, which is only guidance in a markdown file.\nHow to find it: Match each requirement's scope word to the scope table. One says all repos, the other says one repo for one person.\nWhy the others are wrong: E puts the variable at user level, so every repo gets it. C edits committed files. B is guidance, not enforcement."
+  },
+  "hi": {
+   "q": "Ek engineer apne laptop par Claude Code CLI lagbhag 12 repositories mein use karta hai, aur uski do requirements hain. Pehli: quarterly audits mein kabhi-kabhi use 3 mahine tak purani conversations claude --resume se kisi bhi repository mein dobara kholni padti hain. Abhi lagbhag 1 mahine se purane sessions list mein dikhte hi nahi. Doosri: sirf infra-sandbox repository mein, Claude jo bhi shell command chalaye, us par AWS_PROFILE=sandbox set hona chahiye. Ye Claude ke koi instruction yaad rakhne par depend nahi hona chahiye. Engineer ki baaki repositories ko ye variable nahi milna chahiye, aur jo teammates infra-sandbox clone karte hain un par koi asar nahi hona chahiye. Koi bhi committed file change nahi ho sakti. Kaun se DO changes milkar ye requirements poori karte hain? (Do chuno.)",
+   "x": "Clue words: Har requirement mein ek scope word hai:\nRequirement → Scope word → Sahi jagah\nPurane sessions resume karna → \"in any of these repositories\" → User-level settings: D\nAWS_PROFILE set karna → \"in infra-sandbox only\", \"teammates must not be affected\" → us repo ki settings.local.json: A\n\"Sessions older than about a month\" default cleanupPeriodDays 30 se match karta hai. \"Must not depend on Claude remembering\" B ko hata deta hai, kyunki wo markdown file mein sirf guidance hai.\nKaise pata kare: Har requirement ka scope word scope table se match karo. Ek kehta hai saari repos, doosra kehta hai ek repo, ek insaan ke liye.\nBaaki galat kyun: E variable ko user level par daalta hai, to har repo ko mil jaata hai. C committed files edit karta hai. B guidance hai, enforcement nahi."
+  }
+ },
+ {
+  "n": 26,
+  "id": "26",
+  "d": "Grounding and citation",
+  "m": false,
+  "a": "D",
+  "en": {
+   "q": "A healthcare SaaS vendor's assistant answers staff questions from policy manuals. For one customer, 30 manuals are placed in each request, and each manual is wrapped in a tag carrying its document ID. Every manual uses the same printed section numbers, such as 1, 2, 3.1 and 4.2. The system prompt says to cite the source of each answer, and the model usually writes citations like 'see section 4.2'. Reviewers find that staff open the wrong manual because many manuals contain a section 4.2, so the citation cannot be checked. The answers themselves are accurate. Which change to the request best makes the citations reliable?",
+   "o": {
+    "A": "Replace full context with retrieval of the top passages, so that fewer sections with the same number appear in each request.",
+    "B": "Lower the sampling temperature so the model repeats the same citation wording consistently across answers.",
+    "C": "Instruct the model to cite the page number of the passage it used, since page numbers are a standard way to locate text in a manual.",
+    "D": "Instruct the model to cite every claim with both the document ID and the section ID in a fixed format such as [doc-id, section-id], and mark each section in the request with its own ID inside the document tag."
+   },
+   "x": "Clue words: \"each manual is wrapped in a tag carrying its document ID\" (the fix is already in the request, just unused), \"same printed section numbers\", \"the answers themselves are accurate\" (not a grounding problem, an identification problem).\nHow to find it: When the question mentions an ID that already exists but isn't being used, the answer usually uses it. Document ID plus section ID points to exactly one place.\nWhy the others are wrong: A: retrieval doesn't change how sources are named. B: a consistent but ambiguous citation is still ambiguous. C: page numbers aren't in the text and also repeat across manuals."
+  },
+  "hi": {
+   "q": "Ek healthcare SaaS vendor ka assistant staff ke sawaalon ke jawab policy manuals se deta hai. Ek customer ke liye har request mein 30 manuals daale jaate hain, aur har manual ek tag mein wrapped hai jisme uska document ID hai. Har manual mein same printed section numbers hain, jaise 1, 2, 3.1 aur 4.2. System prompt kehta hai ki har answer ka source cite karo, aur model aam taur par 'see section 4.2' jaise citations likhta hai. Reviewers dekhte hain ki staff galat manual khol lete hain, kyunki kai manuals mein section 4.2 hai, isliye citation check nahi ho paata. Answers khud sahi hain. Request mein kaunsa change citations ko sabse reliable banata hai?",
+   "x": "Clue words: \"each manual is wrapped in a tag carrying its document ID\" (fix pehle se request mein hai, bas use nahi ho raha), \"same printed section numbers\", \"the answers themselves are accurate\" (ye grounding problem nahi, identification problem hai).\nKaise pata kare: Jab question kisi aise ID ka zikr kare jo pehle se hai par use nahi ho raha, to answer aam taur par usi ko use karta hai. Document ID plus section ID bilkul ek jagah point karta hai.\nBaaki galat kyun: A: retrieval se sources ka naam rakhne ka tareeka nahi badalta. B: consistent par ambiguous citation phir bhi ambiguous hai. C: page numbers text mein hain hi nahi, aur manuals mein repeat bhi hote hain."
+  }
+ },
+ {
+  "n": 27,
+  "id": "27",
+  "d": "API key handling",
+  "m": false,
+  "a": "B",
+  "en": {
+   "q": "A startup runs a Claude-powered application. A security review found the shared Anthropic admin key, which can create, list and delete other keys, in the commit history of a repository that many contributors and CI systems have cloned. The team has already revoked that admin key and deployed replacement workspace-scoped keys from a secrets manager. The old key was valid for about a year while exposed. Usage reports show no unexpected Claude traffic, but the team cannot rule out that someone used the admin key to manage keys. The team wants to be sure no unauthorized access to the organization remains. What is the best next step?",
+   "o": {
+    "A": "Rewrite the repository history to remove the key and force-push, so that no contributor can read the old admin key again.",
+    "B": "Review the organization's key list and key creation records for the exposure period, and disable any key the team did not create.",
+    "C": "Add a pre-commit secret scanning hook so that no future credential reaches the repository.",
+    "D": "Rotate every workspace-scoped key in production and staging again, since any of them could have been exposed along with the admin key."
+   },
+   "x": "Clue words: \"admin key, which can create, list and delete other keys\" (the key detail), \"already revoked\" and \"deployed replacement\" (already done, so ignore options that repeat them), \"used the admin key to manage keys\", goal \"no unauthorized access remains\" (now, not the future).\nHow to find it: Ask what this key could do that an ordinary key can't: create new keys. Revoking the admin key doesn't remove keys it created. So look for keys you didn't make.\nWhy the others are wrong: C prevents future leaks, but the goal word is \"remains\", which is about now. A: the key is already revoked, so reading it gives no access. D: the new keys were never exposed."
+  },
+  "hi": {
+   "q": "Ek startup Claude-powered application chalata hai. Security review mein shared Anthropic admin key mili, jo doosri keys create, list aur delete kar sakti hai. Ye ek repository ki commit history mein thi, jise bahut saare contributors aur CI systems ne clone kiya hai. Team ne wo admin key already revoke kar di hai aur secrets manager se nayi workspace-scoped keys deploy kar di hain. Purani key exposed rehte hue lagbhag 1 saal valid thi. Usage reports mein koi unexpected Claude traffic nahi dikhta, par team ye rule out nahi kar sakti ki kisi ne admin key se keys manage ki hon. Team pakka karna chahti hai ki organization mein koi unauthorized access baaki na rahe. Sabse achha next step kya hai?",
+   "x": "Clue words: \"admin key, which can create, list and delete other keys\" (main detail), \"already revoked\" aur \"deployed replacement\" (ho chuka hai, to jo options yahi dohrate hain unhe ignore karo), \"used the admin key to manage keys\", goal \"no unauthorized access remains\" (abhi ki baat, future ki nahi).\nKaise pata kare: Socho ye key aisa kya kar sakti thi jo normal key nahi kar sakti: nayi keys create karna. Admin key revoke karne se uski banayi keys remove nahi hoti. To wo keys dhoondho jo tumne nahi banayi.\nBaaki galat kyun: C future leaks rokta hai, par goal word \"remains\" hai, jo abhi ke baare mein hai. A: key already revoked hai, to use padhne se koi access nahi milta. D: nayi keys kabhi exposed hui hi nahi."
+  }
+ },
+ {
+  "n": 28,
+  "id": "28",
+  "d": "Messages API tool use",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "A clinical app needs drug, dose and unit as structured data from each answer. The developer defines a record_medication tool whose input_schema lists drug, dose and unit as plain string properties with no other constraints, and sets tool_choice to force that tool. Extended thinking is not enabled. Every response contains a tool_use block, but some inputs omit unit, and others use spellings such as 'milligrams' or 'MG' where the billing component accepts only 'mg', 'mcg', 'mL' or 'units'. What is the best change?",
+   "o": {
+    "A": "Change tool_choice from forcing the specific tool to any, so Claude must call a tool but can choose which one.",
+    "B": "Add a paragraph to the system prompt telling Claude to always include a unit and to use only mg, mcg, mL or units.",
+    "C": "Tighten the input_schema by adding a required array that lists all three fields and an enum of the accepted values on unit, so the tool input is constrained to the intended shape.",
+    "D": "Set temperature to 0 and have the billing component retry the request whenever the unit is missing or not in the accepted list."
+   },
+   "x": "Clue words: \"plain string properties with no other constraints\" (the weakness), \"every response contains a tool_use block\" (forcing already works), \"omit unit\" (needs required), \"accepts only 'mg', 'mcg', 'mL' or 'units'\" (needs an enum).\nHow to find it: The question describes the schema as unconstrained, then lists exactly the two problems that required and enum solve.\nWhy the others are wrong: A loosens something that already works. B is guidance only. D is a costly patch on the symptom."
+  },
+  "hi": {
+   "q": "Ek clinical app ko har answer se drug, dose aur unit structured data ke roop mein chahiye. Developer ek record_medication tool define karta hai jiske input_schema mein drug, dose aur unit plain string properties hain, bina kisi aur constraint ke, aur tool_choice set karta hai taaki wahi tool force ho. Extended thinking enabled nahi hai. Har response mein tool_use block aata hai, par kuch inputs mein unit missing hai, aur kuch mein 'milligrams' ya 'MG' jaise spellings hain, jabki billing component sirf 'mg', 'mcg', 'mL' ya 'units' accept karta hai. Sabse achha change kya hai?",
+   "x": "Clue words: \"plain string properties with no other constraints\" (kamzori yahi hai), \"every response contains a tool_use block\" (forcing already kaam kar raha hai), \"omit unit\" (required chahiye), \"accepts only 'mg', 'mcg', 'mL' or 'units'\" (enum chahiye).\nKaise pata kare: Question schema ko unconstrained batata hai, phir bilkul wahi do problems list karta hai jo required aur enum solve karte hain.\nBaaki galat kyun: A us cheez ko dheela karta hai jo already kaam kar rahi hai. B sirf guidance hai. D symptom par mehenga patch hai."
+  }
+ },
+ {
+  "n": 29,
+  "id": "29",
+  "d": "Agent SDK hooks",
+  "m": false,
+  "a": "A",
+  "en": {
+   "q": "A developer adds hooks to a returns agent that enforce the fraud check before refunds and the audit log after them. A teammate proposes deleting the matching policy text from the system prompt. What is the best decision?",
+   "o": {
+    "A": "Keep a brief description so the model plans correctly; hooks enforce.",
+    "B": "Expand the policy text to include the hook source code for the model.",
+    "C": "Keep the full policy text and remove the hooks to avoid duplicate logic.",
+    "D": "Delete all of the policy text because the hooks make it redundant."
+   },
+   "x": "Clue words: \"hooks that enforce\", \"proposes deleting\".\nHow to find it: Hooks and prompts do different jobs. Hooks guarantee the rule; the prompt helps the model plan so it doesn't keep hitting the hook. Keep both, with the prompt kept short.\nWhy the others are wrong: D causes repeated hook denials. C removes the enforcement. B gives the model code it doesn't need."
+  },
+  "hi": {
+   "q": "Ek developer returns agent mein hooks add karta hai jo refund se pehle fraud check aur refund ke baad audit log enforce karte hain. Ek teammate suggest karta hai ki system prompt se matching policy text delete kar do. Sabse achha decision kya hai?",
+   "x": "Clue words: \"hooks that enforce\", \"proposes deleting\".\nKaise pata kare: Hooks aur prompts alag kaam karte hain. Hooks rule ki guarantee dete hain; prompt model ko plan karne mein help karta hai taaki wo baar-baar hook se na takraaye. Dono rakho, prompt ko chhota rakho.\nBaaki galat kyun: D se baar-baar hook denials hote hain. C enforcement hata deta hai. B model ko aisa code deta hai jiski use zaroorat nahi."
+  }
+ },
+ {
+  "n": 30,
+  "id": "30",
+  "d": "Integration resilience",
+  "m": true,
+  "a": "BC",
+  "en": {
+   "q": "A customer-support web application calls the Messages API without streaming for interactive answers that normally finish in about 6 seconds. The client timeout is 10 seconds, and occasional calls raise timeout errors. On a timeout, the retry wrapper resends the request to the same model but removes the tool definitions and turns off extended thinking so the call will finish faster. Customers report answers that skip order lookups and are noticeably shallower. When the team resent the original, unmodified timed-out requests, most succeeded within 7 seconds. The team requires the same model with the same tools and thinking settings on every attempt, a total budget of about 40 seconds per customer request, and no degraded answer ever shown as if it were a normal one. Which TWO changes meet these requirements?",
+   "o": {
+    "A": "Enable prompt caching on the system prompt and tool definitions so each request finishes faster, and keep the existing degraded resend for any call that still times out.",
+    "B": "Treat a timeout as a retryable condition and resend the identical request with a short backoff and jitter, stopping when the remaining part of the 40-second budget is used up.",
+    "C": "When the budget is exhausted, show a clear unavailable message with a retry control instead of any reduced-capability answer, and log the timeout for monitoring.",
+    "D": "Remove the client timeout so that every call waits for the API to respond, which means the degraded resend path can never run.",
+    "E": "Send the interactive requests through the Message Batches API so that they are not subject to a short client timeout."
+   },
+   "x": "Clue words: Map each requirement to one option:\n\"resent the original, unmodified ... most succeeded\" → Identical retry works: B\n\"same model with the same tools and thinking\" and \"40 seconds\" → Identical retry, bounded by the budget: B\n\"no degraded answer ever shown as if it were a normal one\" → Honest failure message when the budget runs out: C\nHow to find it: The question hands you test evidence (an unmodified resend worked). Evidence like that almost always points to an answer. Then ask what happens when retries run out; that is the second answer.\nWhy the others are wrong: A keeps the degraded resend path, which is the actual defect. E: batch processing is asynchronous and suits bulk work, not a customer waiting. D removes the deadline, so calls can hang past 40 seconds."
+  },
+  "hi": {
+   "q": "Ek customer-support web application interactive answers ke liye Messages API ko bina streaming ke call karta hai, jo normally lagbhag 6 second mein finish hote hain. Client timeout 10 second hai, aur kabhi-kabhi calls timeout errors deti hain. Timeout par retry wrapper request ko same model par dobara bhejta hai, par tool definitions hata deta hai aur extended thinking band kar deta hai taaki call jaldi finish ho. Customers report karte hain ki answers order lookups skip karte hain aur kaafi shallow hain. Jab team ne original, bina badle timed-out requests dobara bheje, to zyaadatar 7 second ke andar succeed ho gaye. Team ko chahiye: har attempt par same model, same tools aur same thinking settings; har customer request ke liye total lagbhag 40 second ka budget; aur koi degraded answer kabhi normal answer ki tarah na dikhe. Kaun se DO changes ye requirements poori karte hain? (Do chuno.)",
+   "x": "Clue words: Har requirement ko ek option se map karo:\n\"resent the original, unmodified ... most succeeded\" → Identical retry kaam karta hai: B\n\"same model with the same tools and thinking\" aur \"40 seconds\" → Identical retry, budget ke andar: B\n\"no degraded answer ever shown as if it were a normal one\" → Budget khatam hone par honest failure message: C\nKaise pata kare: Question tumhe test evidence deta hai (unmodified resend kaam kiya). Aisa evidence lagbhag hamesha answer ki taraf point karta hai. Phir socho retries khatam hone par kya hota hai; wo doosra answer hai.\nBaaki galat kyun: A degraded resend path rakhta hai, jo asli defect hai. E: batch processing asynchronous hai aur bulk kaam ke liye hai, wait kar rahe customer ke liye nahi. D deadline hata deta hai, to calls 40 second se zyaada hang ho sakti hain."
+  }
+ },
+ {
+  "n": 31,
+  "id": "31",
+  "d": "Prompt injection defense",
+  "m": false,
+  "a": "C",
+  "en": {
+   "q": "An email-triage agent reads customer emails and attachments, summarizes them, and can create tickets, send replies and look up account data. The developer has added three mitigations over two weeks: untrusted-content marking, per-turn tool limits and a recipient check on replies. The red-team suite of hidden-text and role-play emails now shows no successful leakage. However, support staff report that ticket categories are less accurate and some summaries omit attachment details, and nobody can tell which mitigation caused this. The developer wants to keep the injection protection while showing that each mitigation does not degrade the agent's triage function. Which change is best?",
+   "o": {
+    "A": "Have support staff spot-check a sample of live tickets each week and report problems, then adjust the mitigations when complaints accumulate.",
+    "B": "Re-run only the red-team attack suite after each mitigation, since a zero attack success rate shows the agent is behaving correctly on every kind of email.",
+    "C": "Build a labeled set of genuine customer emails and attachments with expected categories and summary details, and run it together with the attack suite after each mitigation, comparing attack success and triage accuracy.",
+    "D": "Remove the newest mitigation and rely on a stronger system prompt refusal section, because prompt guidance does not affect triage quality."
+   },
+   "x": "Clue words: \"no successful leakage\" (security is fine), \"categories less accurate\" (usefulness got worse), \"nobody can tell which mitigation\" (you need to test each one), goal \"keep the protection while showing ... does not degrade\" (two measures).\nHow to find it: The goal names two things to measure, security and usefulness, and \"each mitigation\" means testing one change at a time. Only C measures both, per mitigation.\nWhy the others are wrong: B measures only security. A is slow and can't tell you which mitigation caused the problem. D guesses and swaps code enforcement for prompt guidance."
+  },
+  "hi": {
+   "q": "Ek email-triage agent customer emails aur attachments padhta hai, unka summary banata hai, aur tickets create kar sakta hai, replies bhej sakta hai aur account data look up kar sakta hai. Developer ne 2 hafton mein teen mitigations add kiye: untrusted-content marking, per-turn tool limits aur replies par recipient check. Hidden-text aur role-play emails wala red-team suite ab koi successful leakage nahi dikhata. Lekin support staff report karte hain ki ticket categories kam accurate hain aur kuch summaries attachment details chhod deti hain, aur koi nahi bata sakta ki ye kis mitigation se hua. Developer injection protection rakhna chahta hai, aur saath mein dikhana chahta hai ki har mitigation agent ke triage function ko degrade nahi karta. Kaunsa change sabse achha hai?",
+   "x": "Clue words: \"no successful leakage\" (security theek hai), \"categories less accurate\" (usefulness kharab hui), \"nobody can tell which mitigation\" (har ek ko test karna padega), goal \"keep the protection while showing ... does not degrade\" (do measures).\nKaise pata kare: Goal do cheezein measure karne ko kehta hai, security aur usefulness, aur \"each mitigation\" ka matlab hai ek time par ek change test karo. Sirf C dono measure karta hai, har mitigation ke liye.\nBaaki galat kyun: B sirf security measure karta hai. A slow hai aur nahi bata sakta ki problem kis mitigation se hui. D guess karta hai aur code enforcement ko prompt guidance se badal deta hai."
+  }
+ },
+ {
+  "n": 32,
+  "id": "32",
+  "d": "MCP authentication",
+  "m": false,
+  "a": "B",
+  "en": {
+   "q": "A fintech company is moving its transaction-reporting MCP server from stdio on one developer's machine to HTTP so that hosted Claude applications and Claude Code users on distributed teams can connect. The server currently has no authentication. Compliance requires that each report request is tied to the individual user who made it, that users see only the accounts their role permits, and that access can be revoked per user. Which authentication design should the developer implement?",
+   "o": {
+    "A": "Place the server behind a gateway that allows only corporate network ranges, and trust every request that arrives from an allowed address.",
+    "B": "Serve the MCP server over HTTP as an OAuth protected resource that validates access tokens from the company identity provider, confirms the token audience is this server, and applies per-user permissions from the token.",
+    "C": "Issue one shared API key stored in an environment variable for each team, and have the server check it in a request header before running any tool.",
+    "D": "Accept whatever bearer token the client sends and forward it unchanged to the transaction-reporting backend, letting the backend decide whether the call is allowed."
+   },
+   "x": "Clue words: \"individual user\", \"their role\", \"revoked per user\". All three say per user.\nHow to find it: If every requirement says \"per user\", the answer must identify each user. Only per-user tokens do that, and validating the audience makes sure the token was issued for this server.\nWhy the others are wrong: A: a network address doesn't identify a person. C: a shared key identifies a team at best. D: passing the token straight through skips the audience check."
+  },
+  "hi": {
+   "q": "Ek fintech company apna transaction-reporting MCP server ek developer ki machine par stdio se HTTP par le ja rahi hai, taaki hosted Claude applications aur distributed teams ke Claude Code users connect kar sakein. Server mein abhi koi authentication nahi hai. Compliance ki requirements: har report request us individual user se judi ho jisne wo ki; users sirf wahi accounts dekhein jo unka role allow karta hai; aur access per user revoke ho sake. Developer ko kaunsa authentication design implement karna chahiye?",
+   "x": "Clue words: \"individual user\", \"their role\", \"revoked per user\". Teeno per user kehte hain.\nKaise pata kare: Agar har requirement \"per user\" kehti hai, to answer ko har user ko identify karna hoga. Sirf per-user tokens ye karte hain, aur audience validate karne se pakka hota hai ki token isi server ke liye issue hua tha.\nBaaki galat kyun: A: network address kisi insaan ko identify nahi karta. C: shared key zyaada se zyaada team ko identify karti hai. D: token ko seedha aage bhejne se audience check skip ho jaata hai."
+  }
+ },
+ {
+  "n": 33,
+  "id": "33",
+  "d": "Generation mechanics",
+  "m": true,
+  "a": "AC",
+  "en": {
+   "q": "A code-explanation feature sends the same prompt about a retry helper function to the model five times with default sampling settings. All five explanations are correct, but the wording and ordering differ in each. Engineers debate why identical requests give different text and what they can control. Which TWO statements correctly describe this behavior?",
+   "o": {
+    "A": "Lowering temperature toward 0 makes the most likely token much more favored and reduces variation, but it does not guarantee identical output on every run.",
+    "B": "Raising max_tokens narrows the set of candidate tokens, so a larger cap makes repeated runs converge on the same wording.",
+    "C": "The model selects each next token by sampling from a probability distribution over candidate tokens, so identical input can produce different valid outputs from run to run.",
+    "D": "Setting temperature to 0 guarantees byte-identical responses, so any remaining differences must come from the context window limit.",
+    "E": "Setting the effort level to high makes sampling deterministic, because deeper reasoning removes the randomness in token selection."
+   },
+   "x": "Clue words: \"default sampling settings\", \"identical requests give different text\", \"correctly describe\".\nHow to find it: In a \"which statements are true\" question, watch for absolute words like guarantees and deterministic; they are usually false (D, E). Then match each setting to its real job:\nSetting → What it really controls\ntemperature → How randomly each next word is picked\nmax_tokens → Maximum output length only\nEffort → How much the model reasons\nContext window → Total size of input plus output\nOnly temperature and sampling relate to wording variation, so the answer is A and C.\nWhy the others are wrong: E: effort changes how much the model thinks, not how it picks words. B: max_tokens only limits length. D: \"guarantees\" is false."
+  },
+  "hi": {
+   "q": "Ek code-explanation feature retry helper function ke baare mein same prompt model ko 5 baar default sampling settings ke saath bhejta hai. Paancho explanations sahi hain, par har ek ki wording aur ordering alag hai. Engineers debate karte hain ki identical requests alag text kyun dete hain aur wo kya control kar sakte hain. Kaun se DO statements is behavior ko sahi describe karte hain? (Do chuno.)",
+   "x": "Clue words: \"default sampling settings\", \"identical requests give different text\", \"correctly describe\".\nKaise pata kare: \"Kaunse statements sahi hain\" wale question mein absolute words jaise guarantees aur deterministic par dhyaan do; ye aam taur par galat hote hain (D, E). Phir har setting ko uske asli kaam se match karo:\nSetting → Asal mein kya control karta hai\ntemperature → Har agla word kitna randomly chuna jaata hai\nmax_tokens → Sirf maximum output length\nEffort → Model kitna reason karta hai\nContext window → Input plus output ka total size\nSirf temperature aur sampling wording variation se jude hain, isliye answer A aur C hai.\nBaaki galat kyun: E: effort badalta hai ki model kitna sochta hai, ye nahi ki wo words kaise chunta hai. B: max_tokens sirf length limit karta hai. D: \"guarantees\" galat hai."
+  }
+ },
+ {
+  "n": 34,
+  "id": "34",
+  "d": "Generation mechanics",
+  "m": false,
+  "a": "A",
+  "en": {
+   "q": "A code-explanation feature sends the same prompt about a sorting function three times. The three responses explain the function correctly but use different wording and ordering. The request currently uses the default sampling settings. The team wants responses that vary as little as possible between runs and understands that identical output cannot be guaranteed. Which change is best?",
+   "o": {
+    "A": "Lower the temperature toward 0 so sampling favors the most probable tokens.",
+    "B": "Add a system prompt sentence telling the model to always answer identically.",
+    "C": "Increase the effort level so the model reasons longer before answering.",
+    "D": "Raise the maximum output token limit so the model has room to settle on one phrasing."
+   },
+   "x": "Clue words: \"default sampling settings\" (the hint names the setting to change), \"vary as little as possible\", \"understands that identical output cannot be guaranteed\" (they want less variation, not a guarantee).\nHow to find it: This is the same lesson as Q33. Wording variation comes from sampling, and temperature is the sampling control. When the question mentions sampling, the answer is temperature.\nWhy the others are wrong: C: effort controls reasoning depth. B: a prompt can't override sampling randomness. D: max tokens limits length only."
+  },
+  "hi": {
+   "q": "Ek code-explanation feature sorting function ke baare mein same prompt 3 baar bhejta hai. Teeno responses function ko sahi explain karte hain, par wording aur ordering alag hai. Request abhi default sampling settings use karti hai. Team chahti hai ki responses runs ke beech jitna kam ho sake utna vary karein, aur team samajhti hai ki identical output guarantee nahi ho sakta. Kaunsa change sabse achha hai?",
+   "x": "Clue words: \"default sampling settings\" (hint wahi setting batata hai jo badalni hai), \"vary as little as possible\", \"understands that identical output cannot be guaranteed\" (unhe kam variation chahiye, guarantee nahi).\nKaise pata kare: Ye Q33 wala hi lesson hai. Wording variation sampling se aata hai, aur temperature sampling control hai. Jab question sampling mention kare, answer temperature hai.\nBaaki galat kyun: C: effort reasoning depth control karta hai. B: prompt sampling randomness ko override nahi kar sakta. D: max tokens sirf length limit karta hai."
+  }
+ },
+ {
+  "n": 35,
+  "id": "35",
+  "d": "Grounding and citation",
+  "m": false,
+  "a": "A",
+  "en": {
+   "q": "A healthcare SaaS vendor's assistant answers staff questions from policy manuals. One customer has 25 manuals, each tagged with a document ID and placed in the request in full. The system prompt already says: Answer only from the supplied documents. In review, several answers about badge return after termination state a deadline of 5 business days, which appears in none of the manuals. The manuals do cover badge return, but they give no deadline. The developer wants the model's answers tied to what the documents actually say. What is the best change to the request?",
+   "o": {
+    "A": "Instruct the model to first extract the verbatim quotes from the documents that bear on the question, then write the answer using only those quotes, and to say so when no quote supports a detail.",
+    "B": "Fine-tune a model on the customer's manuals so the policy content is internalized and the model no longer guesses.",
+    "C": "Set the sampling temperature to 0 so the model stops producing details that are not in the documents.",
+    "D": "Replace full-context supply with retrieval of the top passages, so the model sees less text and has fewer chances to add details."
+   },
+   "x": "Clue words: \"already says: answer only from the supplied documents\" (the instruction alone isn't enough), \"cover badge return, but give no deadline\" (the model filled a gap with a made-up detail), goal \"tied to what the documents actually say\".\nHow to find it: When \"answer only from the docs\" already exists and fails, the next step is to make the model prove each claim: quote first, then answer from the quotes. Compare Q13: there the topic was missing entirely, so the fix added a NOT_FOUND path. Here the topic exists but one detail is invented, so the fix is quote-first grounding.\nWhy the others are wrong: C: temperature doesn't stop gap-filling. B: fine-tuning is heavy, goes stale, and loses the link to the source. D: retrieval is a fix for size, not invented details."
+  },
+  "hi": {
+   "q": "Ek healthcare SaaS vendor ka assistant staff ke sawaalon ke jawab policy manuals se deta hai. Ek customer ke 25 manuals hain, har ek document ID se tagged hai aur request mein poora daala jaata hai. System prompt already kehta hai: Answer only from the supplied documents. Review mein, termination ke baad badge return ke baare mein kai answers 5 business days ki deadline batate hain, jo kisi bhi manual mein nahi hai. Manuals badge return cover karte hain, par koi deadline nahi dete. Developer chahta hai ki model ke answers usi se jude hon jo documents sach mein kehte hain. Request mein sabse achha change kya hai?",
+   "x": "Clue words: \"already says: answer only from the supplied documents\" (sirf instruction kaafi nahi hai), \"cover badge return, but give no deadline\" (model ne gap ko banayi hui detail se bhar diya), goal \"tied to what the documents actually say\".\nKaise pata kare: Jab \"answer only from the docs\" pehle se hai aur fail ho raha hai, to agla step hai model se har claim prove karwana: pehle quote, phir quotes se answer. Q13 se compare karo: wahan topic poora missing tha, isliye fix ne NOT_FOUND path add kiya. Yahan topic hai par ek detail invented hai, isliye fix quote-first grounding hai.\nBaaki galat kyun: C: temperature gap-filling nahi rokta. B: fine-tuning heavy hai, stale ho jaata hai, aur source se link kho deta hai. D: retrieval size ka fix hai, invented details ka nahi."
+  }
+ }
+]
