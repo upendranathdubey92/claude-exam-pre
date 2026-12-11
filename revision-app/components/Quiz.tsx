@@ -49,17 +49,11 @@ function Rich({ text }: { text: string }) {
 
 function Why({ q }: { q: QuizQ }) {
   return (
-    <div className={`grid gap-x-7 gap-y-3 text-[15px] ${q.hi ? "md:grid-cols-2" : ""}`}>
+    <div className="text-[15px]">
       <p className="quiz-why whitespace-pre-line">
         <b className="text-ink">Why: </b>
         <Rich text={q.en.x} />
       </p>
-      {q.hi && (
-        <p className="hing quiz-kyun whitespace-pre-line border-l-2 border-warm/40 pl-3.5 text-muted">
-          <b className="text-ink">Kyun: </b>
-          <Rich text={q.hi.x} />
-        </p>
-      )}
     </div>
   );
 }
@@ -267,11 +261,6 @@ export default function Quiz({ bank, storeKey, group }: { bank: QuizQ[]; storeKe
               <p className="mt-2 whitespace-pre-line font-medium">
                 <Rich text={q.en.q} />
               </p>
-              {q.hi && (
-                <p className="hing mt-1 text-[15px] text-muted">
-                  <Rich text={q.hi.q} />
-                </p>
-              )}
               <div className="mt-3 space-y-1.5">
                 {Object.entries(q.en.o).map(([k, t]) => {
                   const c = q.a.includes(k);
@@ -348,11 +337,6 @@ export default function Quiz({ bank, storeKey, group }: { bank: QuizQ[]; storeKe
         <p className="quiz-q mt-3 whitespace-pre-line text-lg">
           <Rich text={q.en.q} />
         </p>
-        {q.hi && (
-          <p className="hing quiz-hiq mt-1.5 text-[15px] text-muted">
-            <Rich text={q.hi.q} />
-          </p>
-        )}
 
         <div className="mt-5 space-y-2.5" role="group" aria-label="Options">
           {Object.entries(q.en.o).map(([k, t]) => {
@@ -409,7 +393,7 @@ export default function Quiz({ bank, storeKey, group }: { bank: QuizQ[]; storeKe
         {a && (
           <div className="quiz-fb mt-5 border-t border-rule pt-4">
             <p className={`mb-3 font-semibold ${isRight(q, a) ? "text-good" : "text-flag"}`}>
-              {isRight(q, a) ? "✓ Correct! Sahi jawab." : `✗ Not quite. Sahi jawab hai ${q.a.split("").join(" and ")}.`}
+              {isRight(q, a) ? "✓ Correct!" : `✗ Not quite. The answer is ${q.a.split("").join(" and ")}.`}
             </p>
             <Why q={q} />
           </div>
