@@ -21,6 +21,7 @@ const NAV = [
   { href: "/plan", label: "Study plan" },
   { href: "/prep", label: "Prep tracker" },
   { href: "/drill", label: "Drill" },
+  { href: "/quiz", label: "Quiz" },
   { href: "/traps", label: "Traps" },
   { href: "/cheat", label: "Cheat sheet" },
 ];
